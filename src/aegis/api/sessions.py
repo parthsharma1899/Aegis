@@ -1,4 +1,4 @@
-"""Guest sessions, kept in memory only (guest check-ins and the wearable bridge).
+"""Guest sessions, kept in memory only.
 
 A session holds its check-ins' scores in memory and is dropped after 30 minutes
 of inactivity. Signed-in accounts, whose scores are saved, live in `store.py`.
@@ -19,7 +19,6 @@ class Session:
     session_id: str
     created: float
     last_seen: float
-    baseline: object = None  # a wrist Baseline, or None
     checkins: list = field(default_factory=list)  # (time, scores)
     history: list = field(default_factory=list)   # responses, for GET /sessions/{id}
 

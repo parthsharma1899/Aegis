@@ -1,0 +1,15 @@
+{
+  "source": "WESAD wrist (Empatica E4), first 120 s of rest, median over subjects",
+  "subjects": 15,
+  "features": {
+    "hr": 75.905768,
+    "sdnn": 204.060066,
+    "rmssd": 238.235902,
+    "eda_mean": 1.064214,
+    "eda_slope": -0.13355,
+    "scr_rate": 9.0,
+    "scr_amp": 0.06707,
+    "acc_std": 3.131938
+  },
+  "eda_ref": 1.064214
+}

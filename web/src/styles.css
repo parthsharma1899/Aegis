@@ -259,3 +259,11 @@ input[type="email"], input[type="password"] {
   .submit-bar { border-radius: 16px; padding: 10px 10px 10px 16px; }
   .btn { padding: 11px 18px; }
 }
+
+/* Wearable card: live pulse trace and sensor status */
+.pulse-trace { width: 100%; max-width: 420px; height: 64px; background: var(--surface-2); border-radius: 12px; }
+.pulse-trace polyline { stroke: var(--brand); }
+.pulse-trace.idle polyline { stroke: var(--muted); }
+.wearable-status { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.9rem; }
+.wearable-status .warn { color: var(--medium); }
+.wearable-status .bpm { font-variant-numeric: tabular-nums; font-weight: 600; }

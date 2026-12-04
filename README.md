@@ -44,10 +44,15 @@ before stress builds up.
   follows that change.
 - **Guests can try a single check-in** without an account; nothing is saved,
   and results are not compared with a baseline.
+- **The ESP32 wearable is part of the check-in.** Plugged in by USB, it gives a
+  live pulse trace in the browser and a 60-second reading that the wrist model
+  scores. There is no resting set-up step: the reading is compared with a
+  typical person at rest, and the person's own normal is learned by the fusion
+  over check-ins, as for the other signals. See [The wearable](#the-wearable).
 
-**Not there yet:** continuous wrist streaming in the web app (the API and
-`scripts/wearable_bridge.py` support it), testing on real people recorded with
-several signals at once, and a deployed server. See [Further steps](#further-steps).
+**Not there yet:** a wireless (Bluetooth) link to the wearable, testing on real
+people recorded with several signals at once, and a deployed server. See
+[Further steps](#further-steps).
 
 ## What's in it
 
@@ -63,7 +68,10 @@ several signals at once, and a deployed server. See [Further steps](#further-ste
   selfie, with a results screen that shows what each signal picked up, how the
   result compares with your usual level, your recent check-ins and a guided
   breathing exercise. Sign-in is by Supabase; accounts can delete their data at
-  any time.
+  any time. An optional fourth step reads the ESP32 wearable over USB.
+- **Wearable firmware** (`firmware/aegis_wearable/`) for the ESP32 board, and
+  `src/aegis/models/wearable.py`, which checks and converts its readings for
+  the wrist model.
 
 ## Results
 
@@ -168,10 +176,21 @@ same AUC, scores within 0.0002 (`results/face_compact.md`).
 ```bash
 cp .env.example .env                   # then fill in the two Supabase values
 # backend (localhost only, no debug)
-uvicorn aegis.api.app:app --host 127.0.0.1 --port 8080
-# web app, then open http://localhost:5173
+uvicorn aegis.api.app:app --app-dir src --host 127.0.0.1 --port 8080
+# web app, then open http://localhost:5173 in Chrome or Edge
 cd web && npm install && npm run dev
 ```
+
+Two things that trip up a fresh Mac:
+
+- **`--app-dir src`** makes Python import the package from `src/`. Without it,
+  a folder in the repository root with the same name as the package (for
+  example a virtual environment called `aegis/`) is imported instead and the
+  server fails with `No module named 'aegis.api'`. Naming the environment
+  `.venv` avoids this.
+- **XGBoost (the wrist model) needs the OpenMP library.** `brew install libomp`
+  installs it. Without Homebrew, point the loader at the copy PyTorch ships:
+  `DYLD_FALLBACK_LIBRARY_PATH=<venv>/lib/python3.13/site-packages/torch/lib`.
 
 **Sign-in (Supabase).** In the Supabase dashboard of your project:
 
@@ -207,7 +226,55 @@ the server needs no audio codecs.
 
 Set `AEGIS_API_STUB=1` to force demo mode. For the High-stress support
 message, set `GEMINI_API_KEY` and `GEMINI_MODEL` (without them, a fixed message
-is used). The ESP32 wearable streams through `scripts/wearable_bridge.py`.
+is used).
+
+## The wearable
+
+The board from the paper: an ESP32 with a MAX30102 pulse sensor (IR, on a
+fingertip), a Grove GSR v1.2 skin-conductance sensor (two finger straps), an
+MPU6500 accelerometer and a DS18B20 temperature probe. (The paper lists a DHT22
+and an MPU6050; the built board uses the DS18B20 and the MPU6500.)
+
+**Firmware.** `firmware/aegis_wearable/aegis_wearable.ino` sends one line per
+pulse sample, 50 a second, paced by the pulse sensor's own clock:
+
+```
+n:<seq>,ir:<raw IR>,gsr:<raw ADC 0-4095>,ax:<g>,ay:<g>,az:<g>,temp:<C>
+```
+
+`n` counts up by one, so a gap shows a lost sample; a field is left empty when
+its sensor could not be read, never filled with 0; `#aegis v1 rate=50` repeats
+every 5 s. Flash it once (it stays on the board) with
+[arduino-cli](https://arduino.github.io/arduino-cli/), the ESP32 core and the
+SparkFun MAX3010x, OneWire and DallasTemperature libraries:
+
+```bash
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/aegis_wearable
+arduino-cli upload  --fqbn esp32:esp32:esp32 -p /dev/cu.usbserial-0001 firmware/aegis_wearable
+```
+
+**In the app.** Plug the board in by USB, open the app in Chrome or Edge (Web
+Serial; Safari and Firefox lack it), click **Connect wearable** and pick the
+board. The card shows the live pulse, heart rate and whether each sensor is
+touching; **Start 60-second reading** records a minute, and the server checks it
+(`/wearable/check`) so a bad reading can be retaken at once. Only one program can
+hold the port, so close the Arduino serial monitor first.
+
+**How it is scored** (`src/aegis/models/wearable.py`): the IR signal is flipped
+to peak on each beat, the GSR reading is converted to microsiemens with Seeed's
+formula (calibrated by the reading with nothing touching, 2536 on this board;
+`AEGIS_GSR_OPEN` overrides it), and the unchanged wrist model compares the
+minute with a typical person at rest: the median resting features of the 15
+WESAD subjects (`scripts/fit_wrist_reference.py`, stored in
+`src/aegis/models/wrist_reference.json`). A reading is refused, with the reason,
+if it is shorter than 60 s, loses more than 5% of samples, has the finger off
+the pulse sensor more than half the time, has too much movement, or has fewer
+than 30 usable heartbeats. If the skin electrodes are not touching (or their
+cable is broken), the reading is scored from the pulse alone, with the skin
+features of a typical person at rest.
+
+**Recording to a file**, for testing: `python scripts/record_wearable.py --port
+/dev/cu.usbserial-0001 --seconds 300 --out data/wearable/rest.txt [--score]`.
 
 ## Ethics and limits
 
@@ -215,8 +282,10 @@ is used). The ESP32 wearable streams through `scripts/wearable_bridge.py`.
 - The wrist model is validated on 15 lab subjects on one device; the text model
   may have seen its test posts in training; the voice test shares speakers across
   train and test. Each card states its own limits.
-- Words, recordings and photos are scored in memory and deleted before the
-  response returns; they are never stored.
+- Words, recordings, photos and wearable readings are scored in memory and
+  deleted before the response returns; they are never stored.
+- The wearable's score is experimental: the wrist model was trained on the
+  Empatica E4, and this board's sensors are not yet validated against it.
 - For a signed-in person who has agreed, the scores of each check-in (one number
   per signal) and its time are stored under their Supabase user id; no name or
   email is stored by Aegis. "Delete my data" on the account page removes
@@ -266,12 +335,16 @@ If any dataset's authors object, make the Hugging Face repository private again
    (PLAN.md steps 4.2 and 4.3). So far it is tested on simulated sessions and on
    scores paired across different people.
 3. **Run a pilot with the ESP32 wearable** (step 4.4). The wrist model was
-   trained on the Empatica E4, so the ESP32's skin-conductance and pulse sensors
-   need checking against it. Its DHT22 measures room air, not skin, and is
-   rightly unused.
-4. **Add the wearable to the web app**: a 2-minute resting baseline, then live
-   readings. The API (`/baseline`) and `scripts/wearable_bridge.py` already
-   support it; the web app does not yet.
+   trained on the Empatica E4, so the board's skin-conductance and pulse sensors
+   need checking against it with real recordings (`scripts/record_wearable.py`).
+   The E4's wrist pulse is noisy (WESAD's resting heart-rate variability comes
+   out near 240 ms, against a typical 20 to 80 ms), so a clean fingertip pulse
+   may read differently; the pilot will show whether the reference needs
+   refitting. Temperature is read but deliberately unused.
+4. **Finish the wearable.** Repair the skin-sensor finger-strap cable (it reads
+   as open, so readings are scored from the pulse alone until then). Then add a
+   Bluetooth LE link: the same lines over BLE, read by Web Bluetooth, so the
+   board can be used without a cable.
 5. **Improve the models.** Face: the saved ViT holds untrained weights, so the
    CNN + ViT + ELM design has never been tested as the paper describes; it needs
    a trained ViT (current AUC 0.70 comes mainly from ResNet). Voice: evaluate
@@ -300,8 +373,9 @@ If any dataset's authors object, make the Hugging Face repository private again
 ## Layout
 
 ```
-src/aegis/      fusion, sim, models, data, api
+src/aegis/          fusion, sim, models, data, api
 web/                React web app (check-in, results, breathing exercise)
+firmware/           ESP32 wearable firmware
 scripts/            one script per reproducible result
 docs/               protocol, fusion method, claims, datasets, model cards
 results/            generated tables and figures (committed)

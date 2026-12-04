@@ -9,6 +9,9 @@ Inputs are pulse (BVP-like) and skin conductance (EDA-like) sample arrays with
 their sampling rates; they are resampled to the model's 64 Hz and 4 Hz. The
 model was trained on the Empatica E4; its calibration on the owner's ESP32
 wearable is unvalidated until the Phase 4 pilot.
+
+The live wearable check-in passes a typical resting reference in place of a
+personal baseline (see wearable.py and wrist_reference.json).
 """
 
 from __future__ import annotations

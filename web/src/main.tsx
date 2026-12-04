@@ -22,9 +22,10 @@ import { Breakdown } from "./components/Breakdown";
 import { Breathing } from "./components/Breathing";
 import { CameraCapture } from "./components/CameraCapture";
 import { Gauge } from "./components/Gauge";
-import { ChartIcon, ClockIcon, FaceIcon, LockIcon, Logo, SkipIcon, UserIcon, VoiceIcon, WordsIcon } from "./components/Icons";
+import { ChartIcon, ClockIcon, FaceIcon, LockIcon, Logo, PulseIcon, SkipIcon, UserIcon, VoiceIcon, WordsIcon } from "./components/Icons";
 import { Trend } from "./components/Trend";
 import { VoiceCapture } from "./components/VoiceCapture";
+import { WearableCapture } from "./components/WearableCapture";
 import { LEVEL_COPY, levelOf } from "./levels";
 import { Account, Consent } from "./screens/Account";
 import { NewPassword, SignIn } from "./screens/SignIn";
@@ -48,6 +49,7 @@ function App() {
   const [text, setText] = useState("");
   const [voice, setVoice] = useState<Blob | null>(null);
   const [photo, setPhoto] = useState<Blob | null>(null);
+  const [wearable, setWearable] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [breathing, setBreathing] = useState(false);
@@ -112,7 +114,7 @@ function App() {
     return () => unsubscribe();
   }, [loadAccount]);
 
-  const added = [text.trim() !== "", voice !== null, photo !== null].filter(Boolean).length;
+  const added = [text.trim() !== "", voice !== null, photo !== null, wearable !== null].filter(Boolean).length;
   const needed = config?.baseline_readings ?? 6;
 
   const startGuest = async () => {
@@ -150,9 +152,9 @@ function App() {
     try {
       let r: CheckIn;
       if (mode === "account") {
-        r = await submitAccountCheckIn(await token(), { text, voice, photo });
+        r = await submitAccountCheckIn(await token(), { text, voice, photo, wearable });
       } else {
-        const out = await submitGuestCheckIn(guestId ?? (await createSession()), { text, voice, photo });
+        const out = await submitGuestCheckIn(guestId ?? (await createSession()), { text, voice, photo, wearable });
         setGuestId(out.sessionId);
         r = out.result;
       }
@@ -166,6 +168,7 @@ function App() {
       setText("");
       setVoice(null);
       setPhoto(null);
+      setWearable(null);
       go("result");
     } catch (e) {
       setError(errorText(e));
@@ -225,7 +228,7 @@ function App() {
               might help.
             </p>
             <ul className="features">
-              <li><ClockIcon /><div><b>About a minute</b><span>Three quick steps. Skip any of them.</span></div></li>
+              <li><ClockIcon /><div><b>About a minute</b><span>Three quick steps, plus a 1-minute wearable reading if you have one. Skip any of them.</span></div></li>
               <li><ChartIcon /><div><b>Learns your normal</b><span>With an account, each check-in is compared with your own usual level.</span></div></li>
               <li><LockIcon /><div><b>Your words, voice and photo are never kept</b><span>They're deleted right after analysis. Only scores are saved, and only if you sign in.</span></div></li>
             </ul>
@@ -307,6 +310,11 @@ function App() {
             </article>
 
             <article className="card">
+              <header><span className="card-icon"><PulseIcon /></span><h2>Your body (wearable)</h2><span className="optional">Optional · experimental</span></header>
+              <WearableCapture reading={wearable} onReading={setWearable} settings={config?.wearable} />
+            </article>
+
+            <article className="card">
               <header><span className="card-icon"><VoiceIcon /></span><h2>Your voice</h2><span className="optional">Optional</span></header>
               <VoiceCapture voice={voice} onVoice={setVoice} />
             </article>
@@ -320,7 +328,7 @@ function App() {
             {error && <p className="banner error">{error}</p>}
 
             <div className="submit-bar">
-              <span className="muted">{added} of 3 added</span>
+              <span className="muted">{added} of 4 added</span>
               <button className="btn primary" onClick={submit} disabled={busy || added === 0}>
                 {busy ? "Reading your check-in…" : "See my results"}
               </button>

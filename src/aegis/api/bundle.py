@@ -27,7 +27,7 @@ def _calibrated(score: ModalityScore, ab) -> ModalityScore:
     a, b = ab
     if (a, b) == (1.0, 0.0):
         return score
-    return ModalityScore(round(apply_platt(score.score, a, b), 4), True)
+    return ModalityScore(round(apply_platt(score.score, a, b), 4), True, score.reason)
 
 
 def installed() -> dict[str, bool]:
@@ -92,15 +92,19 @@ class RealBundle:
             return ModalityScore(None, False, NOT_INSTALLED)
         return _calibrated(self._face.predict(path), self._cal["face"])
 
-    def calibrate_wrist(self, pulse, conductance, rate_pulse, rate_conductance):
-        if not self._on["wrist"]:
-            return None
-        return self._wrist.calibrate(pulse, conductance, rate_pulse, rate_conductance)
-
-    def score_wrist(self, pulse, conductance, rate_pulse, rate_conductance, baseline) -> ModalityScore:
+    def score_wearable(self, text: str) -> ModalityScore:
+        """Score raw readings from the Aegis wearable against a typical resting
+        reference (no personal resting baseline; see models/wearable.py)."""
         if not self._on["wrist"]:
             return ModalityScore(None, False, NOT_INSTALLED)
-        return _calibrated(self._wrist.predict(pulse, conductance, rate_pulse, rate_conductance, baseline), self._cal["wrist"])
+        from ..models import wearable
+
+        gsr_open = wearable.gsr_open_adc()
+        rec = wearable.parse(text)
+        reason = wearable.check(rec, gsr_open)
+        if reason:
+            return ModalityScore(None, False, reason)
+        return _calibrated(wearable.score(self._wrist, rec, gsr_open), self._cal["wrist"])
 
 
 class StubBundle:
@@ -139,10 +143,7 @@ class StubBundle:
             return ModalityScore(None, False, "face model disabled")
         return self._score("face")
 
-    def calibrate_wrist(self, pulse, conductance, rate_pulse, rate_conductance):
-        return object()  # a non-None baseline token
-
-    def score_wrist(self, pulse, conductance, rate_pulse, rate_conductance, baseline) -> ModalityScore:
-        if baseline is None:
-            return ModalityScore(None, False, "no resting baseline")
+    def score_wearable(self, text: str) -> ModalityScore:
+        if text is None or not str(text).strip():
+            return ModalityScore(None, False, "no wearable readings")
         return self._score("wrist")

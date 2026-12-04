@@ -42,11 +42,39 @@ Leave-one-subject-out (train on 14 people, test on the 15th, repeated), by
 - Lab-induced stress in 15 adults on one device (Empatica E4). Real-world
   generalisation is untested.
 - **The device matters.** The model is validated on the E4's BVP and EDA units.
-  The owner's ESP32 wearable uses different sensors (a GSR sensor and a MAX30102
-  pulse sensor), so a per-person resting baseline is required and the mapping to
-  the E4's units is unvalidated until the Phase 4 pilot.
-- Needs at least 120 s of quiet rest to calibrate and at least 60 s per reading;
-  without a baseline, or on too-noisy signal, it returns "unavailable".
+  The Aegis wearable uses different sensors (a Grove GSR v1.2 and a MAX30102
+  fingertip pulse sensor), and the mapping to the E4's units is unvalidated
+  until the Phase 4 pilot.
+- Needs at least 60 s per reading; on too-noisy signal (fewer than 30 usable
+  heartbeats) it returns "unavailable".
+
+## On the Aegis wearable (live check-in)
+
+In the web app the model is used **without a personal resting baseline**, so a
+check-in needs no 2-minute rest. Each 60-second reading is compared with a
+*typical* person at rest: the median, over the 15 WESAD subjects, of the
+features of their first 120 s of rest (`scripts/fit_wrist_reference.py`, stored
+in `src/aegis/models/wrist_reference.json`). The person's own normal is then
+learned at the score level by the fusion (v3) after 6 wrist check-ins, as for
+text, voice and face. The model and its weights are unchanged.
+
+What this costs, and what to check in the pilot:
+
+- Without a personal baseline the score carries a personal offset (a naturally
+  fast pulse reads a little higher). The fusion's per-person baseline is what
+  absorbs it.
+- Resting skin conductance in WESAD varies 40-fold between people (0.19 to
+  8.2 uS), so a typical value is a weak reference for the skin features, and
+  finger electrodes read higher than the E4's wrist electrodes.
+- The E4's wrist pulse is noisy: resting RMSSD in WESAD comes out near 240 ms
+  with this beat detector, against a typical 20 to 80 ms. A clean fingertip
+  pulse may therefore look like low heart-rate variability.
+- When the skin electrodes are not touching (or their cable is broken), the
+  reading is scored from the pulse alone, with the skin features set to the
+  typical resting values so they push the score neither way.
+
+Treat the wearable's score as experimental until real recordings from the board
+are checked against it.
 
 ## Calibration
 

@@ -49,9 +49,8 @@ def test_missing_modality_is_not_invented():
     # Rule 8: a modality whose model is unavailable is passed to fusion as missing.
     c = client(scores={"wrist": None, "text": 0.5, "voice": 0.4, "face": 0.3})
     sid = c.post("/sessions").json()["session_id"]
-    wrist_json = '{"pulse": [0,1,0], "conductance": [1,1,1], "rate_pulse": 64, "rate_conductance": 4}'
-    # No baseline set, so wrist is unavailable; it must not appear as a weighted modality.
-    r = c.post(f"/sessions/{sid}/observations", data={"text": "hi", "wrist": wrist_json})
+    # The wrist model is unavailable; it must not appear as a weighted modality.
+    r = c.post(f"/sessions/{sid}/observations", data={"text": "hi", "wearable": "n:0,ir:95000,gsr:1800"})
     body = r.json()
     assert body["modalities"]["wrist"]["available"] is False
     assert "wrist" not in body["weights"]
@@ -79,14 +78,19 @@ def test_two_sessions_are_independent():
     assert len(c.get(f"/sessions/{b}").json()["history"]) == 0
 
 
-def test_baseline_then_wrist_scores():
+def test_wearable_readings_score_the_wrist():
     c = client()
     sid = c.post("/sessions").json()["session_id"]
-    base = c.post(f"/sessions/{sid}/baseline", json={"pulse": [0, 1], "conductance": [1, 1], "rate_pulse": 64, "rate_conductance": 4})
-    assert base.json()["ok"] is True
-    wrist_json = '{"pulse": [0,1,0], "conductance": [1,1,1], "rate_pulse": 64, "rate_conductance": 4}'
-    body = c.post(f"/sessions/{sid}/observations", data={"wrist": wrist_json}).json()
+    body = c.post(f"/sessions/{sid}/observations", data={"wearable": "n:0,ir:95000,gsr:1800"}).json()
     assert body["modalities"]["wrist"]["available"] is True
+    assert "wrist" in body["weights"]
+
+
+def test_wearable_check_scores_without_saving():
+    c = client()
+    r = c.post("/wearable/check", data={"wearable": "n:0,ir:95000,gsr:1800"})
+    assert r.json() == {"available": True, "score": 0.6, "reason": ""}
+    assert c.post("/wearable/check", data={"wearable": " "}).json()["available"] is False
 
 
 def test_one_unreadable_input_does_not_fail_the_check_in():

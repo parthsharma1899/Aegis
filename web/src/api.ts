@@ -56,6 +56,8 @@ export interface Config {
   auth: { url: string; publishable_key: string } | null;
   baseline_readings: number;
   demo: boolean;
+  /** Thresholds for the wearable step, matching the server's checks. */
+  wearable?: { seconds: number; contact_ir: number; gsr_open: number };
 }
 
 export interface Me {
@@ -69,6 +71,8 @@ export interface CheckInInput {
   text?: string;
   voice?: Blob | null;
   photo?: Blob | null;
+  /** Raw lines from the Aegis wearable (60 s), scored by the server. */
+  wearable?: string | null;
 }
 
 export class ApiError extends Error {
@@ -100,11 +104,19 @@ function form(input: CheckInInput): FormData {
   if (input.text?.trim()) f.append("text", input.text.trim());
   if (input.voice) f.append("audio", input.voice, "voice.wav");
   if (input.photo) f.append("image", input.photo, "photo.jpg");
+  if (input.wearable) f.append("wearable", input.wearable);
   return f;
 }
 
 export async function getConfig(): Promise<Config> {
   return (await call("/config")).json();
+}
+
+// Scores one wearable reading without saving it, so the app can ask for a retake.
+export async function checkWearable(readings: string): Promise<SignalResult> {
+  const f = new FormData();
+  f.append("wearable", readings);
+  return (await call("/wearable/check", { method: "POST", body: f })).json();
 }
 
 // ---- signed in ------------------------------------------------------------------

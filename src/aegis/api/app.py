@@ -15,7 +15,7 @@ Two ways to check in:
   replayed through v3 so their baseline, residuals and persistence build across
   visits (tracker.py).
 - **Guest** (`/sessions/...`): nothing is saved; scores live in memory for 30
-  minutes. Also used by the wearable bridge.
+  minutes.
 
 Uploaded audio and images are written to a temporary file that is deleted before
 the response is sent. Only scores and times are ever stored.
@@ -23,7 +23,6 @@ the response is sent. Only scores and times are ever stored.
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 import tempfile
@@ -31,7 +30,7 @@ import time
 from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -139,7 +138,7 @@ def create_app(bundle=None, accounts=None, verifier=_UNSET) -> FastAPI:
 
     # ---- scoring the inputs of one check-in ---------------------------------
 
-    async def score_inputs(text, wrist, audio, image, wrist_baseline) -> dict[str, dict]:
+    async def score_inputs(text, wearable, audio, image) -> dict[str, dict]:
         modalities: dict[str, dict] = {}
 
         def record(name, score):
@@ -155,13 +154,8 @@ def create_app(bundle=None, accounts=None, verifier=_UNSET) -> FastAPI:
 
         if text is not None:
             record("text", safely(bundle.score_text, text, reason="could not process the text"))
-        if wrist is not None:
-            try:
-                w = json.loads(wrist)
-                args = (w["pulse"], w["conductance"], float(w["rate_pulse"]), float(w["rate_conductance"]), wrist_baseline)
-            except (KeyError, TypeError, ValueError, json.JSONDecodeError):
-                raise HTTPException(status_code=422, detail="wrist must be JSON with pulse, conductance, rate_pulse, rate_conductance")
-            record("wrist", safely(bundle.score_wrist, *args, reason="could not process the wearable signal"))
+        if wearable is not None:
+            record("wrist", safely(bundle.score_wearable, wearable, reason="could not process the wearable readings"))
 
         audio_path = image_path = None
         try:
@@ -198,7 +192,26 @@ def create_app(bundle=None, accounts=None, verifier=_UNSET) -> FastAPI:
 
     @app.get("/config")
     def config():
-        return {**public_config(), "baseline_readings": BASELINE_READINGS, "demo": bundle.is_stub}
+        from ..models import wearable
+
+        return {
+            **public_config(),
+            "baseline_readings": BASELINE_READINGS,
+            "demo": bundle.is_stub,
+            # What the app's wearable step needs to agree with the server's checks.
+            "wearable": {
+                "seconds": wearable.MIN_SECONDS,
+                "contact_ir": wearable.CONTACT_IR,
+                "gsr_open": wearable.gsr_open_adc(),
+            },
+        }
+
+    @app.post("/wearable/check")
+    def wearable_check(wearable: str = Form(...)):
+        """Score one wearable reading without saving it, so the app can ask for a
+        retake straight away (e.g. the finger slipped off the pulse sensor)."""
+        score = bundle.score_wearable(wearable)
+        return {"available": score.available, "score": score.score, "reason": score.reason}
 
     # ---- signed-in accounts: scores are saved and the baseline builds -----------
 
@@ -222,12 +235,13 @@ def create_app(bundle=None, accounts=None, verifier=_UNSET) -> FastAPI:
     async def account_checkin(
         who: Identity = Depends(signed_in),
         text: Optional[str] = Form(None),
+        wearable: Optional[str] = Form(None),
         audio: Optional[UploadFile] = File(None),
         image: Optional[UploadFile] = File(None),
     ):
         if accounts.get(who).consented is None:
             raise HTTPException(status_code=403, detail="agree to saving your scores first")
-        modalities = await score_inputs(text, None, audio, image, None)
+        modalities = await score_inputs(text, wearable, audio, image)
         scores = {m: d["score"] for m, d in modalities.items() if d["available"]}
         if not scores:
             return {"fused": None, "modalities": modalities, "checkin_number": accounts.get(who).checkins, "message": ""}
@@ -242,7 +256,7 @@ def create_app(bundle=None, accounts=None, verifier=_UNSET) -> FastAPI:
     def delete_my_data(who: Identity = Depends(signed_in)):
         return {"deleted_checkins": accounts.delete(who)}
 
-    # ---- guest sessions: kept in memory only (also the wearable bridge) ---------
+    # ---- guest sessions: kept in memory only -----------------------------------
 
     @app.post("/sessions")
     def create_session():
@@ -254,31 +268,16 @@ def create_app(bundle=None, accounts=None, verifier=_UNSET) -> FastAPI:
             raise HTTPException(status_code=404, detail="unknown session")
         return session
 
-    @app.post("/sessions/{session_id}/baseline")
-    async def set_baseline(session_id: str, payload: dict):
-        session = _session(session_id)
-        try:
-            baseline = bundle.calibrate_wrist(
-                payload["pulse"], payload["conductance"],
-                float(payload["rate_pulse"]), float(payload["rate_conductance"]),
-            )
-        except (KeyError, TypeError, ValueError):
-            raise HTTPException(status_code=422, detail="baseline needs pulse, conductance, rate_pulse, rate_conductance")
-        if baseline is None:
-            return {"ok": False, "reason": "need at least 120 s of resting signal"}
-        session.baseline = baseline
-        return {"ok": True}
-
     @app.post("/sessions/{session_id}/observations")
     async def observe(
         session_id: str,
         text: Optional[str] = Form(None),
-        wrist: Optional[str] = Form(None),
+        wearable: Optional[str] = Form(None),
         audio: Optional[UploadFile] = File(None),
         image: Optional[UploadFile] = File(None),
     ):
         session = _session(session_id)
-        modalities = await score_inputs(text, wrist, audio, image, session.baseline)
+        modalities = await score_inputs(text, wearable, audio, image)
         scores = {m: d["score"] for m, d in modalities.items() if d["available"]}
         if not scores:
             return {"fused": None, "modalities": modalities, "checkin_number": len(session.checkins), "message": ""}
@@ -291,18 +290,6 @@ def create_app(bundle=None, accounts=None, verifier=_UNSET) -> FastAPI:
     @app.get("/sessions/{session_id}")
     def get_session(session_id: str):
         return {"history": _session(session_id).history}
-
-    @app.websocket("/sessions/{session_id}/wrist")
-    async def wrist_stream(websocket: WebSocket, session_id: str):
-        await websocket.accept()
-        if sessions.get(session_id) is None:
-            await websocket.close(code=4404)
-            return
-        try:
-            while True:
-                await websocket.receive_json()  # samples are buffered by the client/bridge
-        except WebSocketDisconnect:
-            return
 
     return app
 
