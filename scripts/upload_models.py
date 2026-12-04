@@ -5,7 +5,7 @@
     python scripts/upload_models.py             # upload, then record the revision
     python scripts/upload_models.py --squash    # also erase the repo's earlier history
 
-Uploads every file the app needs (src/safespace/models/hub.py), plus the model
+Uploads every file the app needs (src/aegis/models/hub.py), plus the model
 card docs/models/hub_card.md as README.md, in one commit. Remote files that are
 not part of that set are deleted, except those under legacy/ (the original 2025
 files, kept for reference). Files the Hub already holds are not sent again.
@@ -28,8 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.models.base import artifacts_dir  # noqa: E402
-from safespace.models.hub import MANIFEST, local_files, repo_id, sha256  # noqa: E402
+from aegis.models.base import artifacts_dir  # noqa: E402
+from aegis.models.hub import MANIFEST, local_files, repo_id, sha256  # noqa: E402
 
 CARD = ROOT / "docs" / "models" / "hub_card.md"
 KEEP = {"README.md", ".gitattributes"}
@@ -67,10 +67,10 @@ def main() -> int:
     print(f"{repo}: uploading {len(entries)} files ({sum(e['size'] for e in entries) / 1e9:.2f} GB), deleting {len(stale)}")
     for f in stale:
         print(f"  delete {f}")
-    api.create_commit(repo, operations=ops, commit_message="Publish SafeSpace models (artifacts/ layout)")
+    api.create_commit(repo, operations=ops, commit_message="Publish Aegis models (artifacts/ layout)")
 
     if args.squash:
-        api.super_squash_history(repo, commit_message="SafeSpace models")
+        api.super_squash_history(repo, commit_message="Aegis models")
         print("History squashed to one commit.")
 
     revision = api.model_info(repo).sha

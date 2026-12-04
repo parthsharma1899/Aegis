@@ -1,5 +1,5 @@
 ---
-title: SafeSpace
+title: Aegis
 emoji: 🌿
 colorFrom: green
 colorTo: blue
@@ -9,11 +9,11 @@ pinned: false
 short_description: A one-minute stress check-in that learns your normal
 ---
 
-# SafeSpace
+# Aegis
 
 A one-minute stress check-in. Write how you feel, read one sentence aloud and
 take a selfie; four models score stress from your words, voice and expression,
-and a fusion method combines them. With an account, SafeSpace learns your
+and a fusion method combines them. With an account, Aegis learns your
 normal over several check-ins and compares each result with it.
 
 **Use the app in its own tab: <https://parth18s-safespace.hf.space>** (the camera,

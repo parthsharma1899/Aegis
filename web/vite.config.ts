@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 // the backend, so the browser sees one origin. Override with VITE_API_URL.
 const api = {
   "/api": {
-    target: process.env.SAFESPACE_API ?? "http://127.0.0.1:8080",
+    target: process.env.AEGIS_API ?? "http://127.0.0.1:8080",
     changeOrigin: true,
     rewrite: (path: string) => path.replace(/^\/api/, ""),
   },

@@ -3,9 +3,9 @@
 Used by the hosted Space, so the browser sees a single HTTPS address (needed for
 the camera and microphone, and no cross-origin calls):
 
-    uvicorn safespace.api.serve:app --host 0.0.0.0 --port 7860
+    uvicorn aegis.api.serve:app --host 0.0.0.0 --port 7860
 
-The web app is read from SAFESPACE_WEB_DIR, default web/dist (`npm run build`).
+The web app is read from AEGIS_WEB_DIR, default web/dist (`npm run build`).
 For local development, run the API and the Vite dev server separately instead
 (README, "Run the app").
 """
@@ -23,7 +23,7 @@ from starlette.staticfiles import StaticFiles
 from .app import app as api
 
 ROOT = Path(__file__).resolve().parents[3]
-WEB_DIR = Path(os.environ.get("SAFESPACE_WEB_DIR", ROOT / "web" / "dist"))
+WEB_DIR = Path(os.environ.get("AEGIS_WEB_DIR", ROOT / "web" / "dist"))
 
 
 class Site:

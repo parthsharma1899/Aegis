@@ -6,7 +6,7 @@ signed-in person*: it carries the project's publishable key and that person's
 own access token, so Postgres row-level security lets it see and change only
 their rows. The server holds no Supabase secret.
 
-Selected with SAFESPACE_STORE=supabase (the hosted Space sets this).
+Selected with AEGIS_STORE=supabase (the hosted Space sets this).
 """
 
 from __future__ import annotations

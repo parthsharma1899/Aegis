@@ -5,9 +5,9 @@ import pytest
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient
 
-from safespace.api.app import create_app
-from safespace.api.bundle import StubBundle
-from safespace.api.store import AccountStore
+from aegis.api.app import create_app
+from aegis.api.bundle import StubBundle
+from aegis.api.store import AccountStore
 
 
 def client(**kwargs):
@@ -126,6 +126,6 @@ def test_message_follows_the_current_estimate_and_carried_signals_are_named():
     body = c.post(f"/sessions/{sid}/observations", data={"text": "calm now"}).json()
     assert set(body["carried"]) <= {"voice", "face"}
     # Whatever the slow-clearing alert says, the message matches the estimate shown.
-    from safespace.api.support import HIGH_FALLBACK, LOW, MEDIUM
+    from aegis.api.support import HIGH_FALLBACK, LOW, MEDIUM
     expected = {"Low": LOW, "Medium": MEDIUM, "High": HIGH_FALLBACK}[body["estimate_level"]]
     assert body["message"] == expected

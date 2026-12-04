@@ -1,6 +1,6 @@
-"""FastAPI backend for the SafeSpace check-in demo.
+"""FastAPI backend for the Aegis check-in demo.
 
-`create_app` is imported lazily so that `safespace.api.support` (which has no web
+`create_app` is imported lazily so that `aegis.api.support` (which has no web
 dependencies) can be used without FastAPI installed.
 """
 

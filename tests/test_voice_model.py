@@ -5,8 +5,8 @@ import pytest
 pytest.importorskip("librosa")
 pytest.importorskip("tensorflow")
 
-from safespace.models import artifacts_dir
-from safespace.models.voice import VoiceModel
+from aegis.models import artifacts_dir
+from aegis.models.voice import VoiceModel
 
 ROOT = Path(__file__).resolve().parents[1]
 RAVDESS = ROOT / "data" / "raw" / "ravdess"

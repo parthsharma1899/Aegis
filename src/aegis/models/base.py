@@ -35,8 +35,8 @@ class ModalityScore:
 
 
 def artifacts_dir() -> Path:
-    """Folder holding model weights: $SAFESPACE_ARTIFACTS, else <repo>/artifacts."""
-    env = os.environ.get("SAFESPACE_ARTIFACTS")
+    """Folder holding model weights: $AEGIS_ARTIFACTS, else <repo>/artifacts."""
+    env = os.environ.get("AEGIS_ARTIFACTS")
     if env:
         return Path(env)
     return Path(__file__).resolve().parents[3] / "artifacts"

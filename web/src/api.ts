@@ -1,4 +1,4 @@
-// Client for the SafeSpace API. In development Vite proxies /api to the backend,
+// Client for the Aegis API. In development Vite proxies /api to the backend,
 // so the app and the API share an origin. Set VITE_API_URL to point elsewhere.
 //
 // Two kinds of check-in:
@@ -77,7 +77,7 @@ export class ApiError extends Error {
   }
 }
 
-const UNREACHABLE = "We couldn't reach the SafeSpace service. Please check your connection and try again.";
+const UNREACHABLE = "We couldn't reach the Aegis service. Please check your connection and try again.";
 
 async function call(path: string, init: RequestInit = {}, token?: string): Promise<Response> {
   const headers = new Headers(init.headers);
@@ -91,7 +91,7 @@ async function call(path: string, init: RequestInit = {}, token?: string): Promi
   if (res.ok) return res;
   if (res.status === 401) throw new ApiError("Your sign-in has expired. Please sign in again.", 401);
   if (res.status === 413) throw new ApiError("That recording or photo is too large. Please try a shorter clip.", 413);
-  if (res.status === 503) throw new ApiError("SafeSpace is briefly unavailable. Please try again in a moment.", 503);
+  if (res.status === 503) throw new ApiError("Aegis is briefly unavailable. Please try again in a moment.", 503);
   throw new ApiError("Something went wrong. Please try again.", res.status);
 }
 

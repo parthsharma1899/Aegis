@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from safespace.models import ModalityScore, artifacts_dir
+from aegis.models import ModalityScore, artifacts_dir
 
 
 def test_available_score_must_be_in_range():
@@ -25,7 +25,7 @@ def test_unavailable_carries_a_reason():
 
 
 def test_artifacts_dir_honours_the_environment(monkeypatch):
-    monkeypatch.setenv("SAFESPACE_ARTIFACTS", "/tmp/somewhere")
+    monkeypatch.setenv("AEGIS_ARTIFACTS", "/tmp/somewhere")
     assert artifacts_dir() == Path("/tmp/somewhere")
-    monkeypatch.delenv("SAFESPACE_ARTIFACTS", raising=False)
+    monkeypatch.delenv("AEGIS_ARTIFACTS", raising=False)
     assert artifacts_dir().name == "artifacts"

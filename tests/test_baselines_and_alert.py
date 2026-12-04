@@ -1,6 +1,6 @@
 import pytest
 
-from safespace.fusion import AlertRule, GuardedPaperWMSS, Instant, OracleKalman, Smoothed, StaticWeights, stress_level
+from aegis.fusion import AlertRule, GuardedPaperWMSS, Instant, OracleKalman, Smoothed, StaticWeights, stress_level
 
 MODS = ["wrist", "text", "voice", "face"]
 

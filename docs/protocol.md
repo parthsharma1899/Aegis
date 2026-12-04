@@ -108,7 +108,7 @@ Written before any v3 result was produced.
 stress with independent noise. That favours methods that trust agreement. The
 project's own design assumes something else: a person has a baseline per
 signal, and one signal can show a real, lasting change before the others. The
-three scenarios below test that assumption, and v3 (`src/safespace/fusion/v3.py`)
+three scenarios below test that assumption, and v3 (`src/aegis/fusion/v3.py`)
 implements it.
 
 **New scenarios** (added to the ten; 240 steps each, same metrics):

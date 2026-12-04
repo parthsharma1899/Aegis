@@ -27,7 +27,7 @@ export function BaselineProgress({ counts, needed }: { counts: Partial<Record<Si
         );
       })}
       <p className="note">
-        After {needed} check-ins with a signal, SafeSpace knows your usual level for it, and results are compared with
+        After {needed} check-ins with a signal, Aegis knows your usual level for it, and results are compared with
         your normal. Until then, results are close to a simple average of your signals.
       </p>
     </div>

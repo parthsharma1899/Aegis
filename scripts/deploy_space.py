@@ -14,7 +14,7 @@ Settings -> Variables and secrets:
 - HF_TOKEN: a read-only token that can read the model repo (models download at start-up)
 - GEMINI_API_KEY: optional, for generated support messages
 
-Space id: $SAFESPACE_SPACE, default parth18s/safespace.
+Space id: $AEGIS_SPACE, default parth18s/safespace.
 """
 
 from __future__ import annotations
@@ -26,9 +26,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.api.config import load_env  # noqa: E402
+from aegis.api.config import load_env  # noqa: E402
 
-SPACE = os.environ.get("SAFESPACE_SPACE", "parth18s/safespace")
+SPACE = os.environ.get("AEGIS_SPACE", "parth18s/safespace")
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 SKIP_DIRS = {"node_modules", "dist", "__pycache__", ".pytest_cache"}
 
@@ -76,7 +76,7 @@ def main() -> int:
     stale = sorted(remote - set(files) - {".gitattributes"})
     ops = [CommitOperationAdd(path_in_repo=k, path_or_fileobj=str(v)) for k, v in files.items()]
     ops += [CommitOperationDelete(path_in_repo=f) for f in stale]
-    api.create_commit(SPACE, repo_type="space", operations=ops, commit_message="Deploy SafeSpace")
+    api.create_commit(SPACE, repo_type="space", operations=ops, commit_message="Deploy Aegis")
 
     host = SPACE.replace("/", "-").replace("_", "-").lower()
     print(f"Uploaded {len(files)} files ({len(stale)} removed) to https://huggingface.co/spaces/{SPACE}")

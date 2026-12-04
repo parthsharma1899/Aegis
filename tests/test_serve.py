@@ -5,15 +5,15 @@ import pytest
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 
-from safespace.api.app import create_app  # noqa: E402
-from safespace.api.bundle import StubBundle  # noqa: E402
-from safespace.api.serve import Site  # noqa: E402
-from safespace.api.store import AccountStore  # noqa: E402
+from aegis.api.app import create_app  # noqa: E402
+from aegis.api.bundle import StubBundle  # noqa: E402
+from aegis.api.serve import Site  # noqa: E402
+from aegis.api.store import AccountStore  # noqa: E402
 
 
 @pytest.fixture
 def site(tmp_path):
-    (tmp_path / "index.html").write_text("<!doctype html><title>SafeSpace</title>")
+    (tmp_path / "index.html").write_text("<!doctype html><title>Aegis</title>")
     (tmp_path / "assets").mkdir()
     (tmp_path / "assets" / "app.js").write_text("console.log(1)")
     api = create_app(StubBundle(), AccountStore(":memory:"), verifier=None)
@@ -28,7 +28,7 @@ def test_api_is_served_under_api(site):
 
 
 def test_web_app_is_served_at_root(site):
-    assert "SafeSpace" in site.get("/").text
+    assert "Aegis" in site.get("/").text
     assert site.get("/assets/app.js").status_code == 200
     assert site.get("/health").status_code == 404  # the API is only under /api
 

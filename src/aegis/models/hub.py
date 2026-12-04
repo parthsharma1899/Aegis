@@ -34,7 +34,7 @@ IGNORED = {".DS_Store"}
 
 
 def repo_id() -> str:
-    return os.environ.get("SAFESPACE_MODELS_REPO", DEFAULT_REPO)
+    return os.environ.get("AEGIS_MODELS_REPO", DEFAULT_REPO)
 
 
 def local_files(artifacts: Path) -> dict[str, list[str]]:

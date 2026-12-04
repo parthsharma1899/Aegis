@@ -7,9 +7,9 @@ tags:
   - research
 ---
 
-# SafeSpace models
+# Aegis models
 
-Trained weights for [SafeSpace](https://github.com/parthsharma1899/SafeSpace), a
+Trained weights for [Aegis](https://github.com/parthsharma1899/SafeSpace), a
 research prototype that estimates stress from wrist signals, text, voice and a
 face photo, and fuses them over time into one score.
 
@@ -19,7 +19,7 @@ under `docs/models/` in the code repository.
 
 ## Download
 
-No account or login is needed. From the SafeSpace code repository:
+No account or login is needed. From the Aegis code repository:
 
 ```bash
 python scripts/download_models.py      # all four models, about 1.5 GB

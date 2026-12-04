@@ -1,4 +1,4 @@
-# SafeSpace Fusion - Multi-Modal Stress Analysis System
+# Aegis Fusion - Multi-Modal Stress Analysis System
 
 A comprehensive stress analysis system that combines multiple data modalities to provide accurate stress level assessments.
 
@@ -31,7 +31,7 @@ py -m venv .venv
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install -r safespace_fusion/requirements.txt
+python -m pip install -r aegis_fusion/requirements.txt
 ```
 
 3. Download the model artifacts:
@@ -51,7 +51,7 @@ hf auth login
 
 Normal GitHub repositories reject files larger than 100 MB, and this project has
 several model files above that limit. The largest local file,
-`safespace_fusion/models/elm_weights-001.npz`, is about 2.3 GB, so it may also
+`aegis_fusion/models/elm_weights-001.npz`, is about 2.3 GB, so it may also
 exceed GitHub Free/Pro Git LFS limits.
 
 Recommended workflow:
@@ -73,7 +73,7 @@ python scripts/upload_models_to_hf.py --repo-id parth18s/safespace-fusion-models
 
 3. Send teammates the GitHub repo URL and the Hugging Face repo id.
 
-Do not commit local virtual environments such as `safespace/` or `.venv/`.
+Do not commit local virtual environments such as `aegis/` or `.venv/`.
 Teammates should recreate their own environment from `requirements.txt`.
 
 ## Usage
@@ -83,7 +83,7 @@ Teammates should recreate their own environment from `requirements.txt`.
 1. Start the Flask application:
 
 ```bash
-cd safespace_fusion
+cd aegis_fusion
 python app.py
 ```
 
@@ -102,7 +102,7 @@ python app.py
 You can also run the original command-line version:
 
 ```bash
-cd safespace_fusion
+cd aegis_fusion
 python main.py
 ```
 
@@ -147,7 +147,7 @@ The system uses a sophisticated fusion engine that:
 ## Project Structure
 
 ```
-safespace_fusion/
+aegis_fusion/
 ├── app.py                 # Flask web application
 ├── main.py               # Original command-line interface
 ├── fusion_engine.py      # Multi-modal fusion algorithm

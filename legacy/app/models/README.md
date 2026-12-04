@@ -1,4 +1,4 @@
-# SafeSpace Model Artifacts
+# Aegis Model Artifacts
 
 This directory contains the lightweight Python loaders that the app imports.
 The trained weights and generated model files are intentionally not committed

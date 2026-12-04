@@ -1,4 +1,4 @@
-# SafeSpace revamp plan
+# Aegis revamp plan
 
 Version 2, written 2026-11-15. This file is the single source of truth for the
 work. It is written so that an agent or person with no other context can
@@ -10,7 +10,7 @@ execute it literally.
 
 ### A.1 What the project is
 
-SafeSpace estimates a person's stress from four separate models, called
+Aegis estimates a person's stress from four separate models, called
 **modalities**: wrist sensors, typed text, voice and a face photo. Each model
 outputs a **score** between 0 (calm) and 1 (stressed). A **fusion** step
 combines the available scores into one **fused score**.
@@ -47,7 +47,7 @@ can be shown publicly and defended, without replacing the owner's models.
 4. If a Check fails and the step has no **If it fails** instruction, STOP.
 5. If a step says STOP, do not attempt a workaround.
 6. Run every command from the repository root:
-   `/Users/parth/Developer/MyProjects/SafeSpace`.
+   `/Users/parth/Developer/MyProjects/Aegis`.
 7. Work only on the git branch `revamp`. Never commit to `main`. Never push
    unless a step says so and the owner said yes to that step.
 8. Use only the project's Python environment (A.4). Do not create another
@@ -63,8 +63,8 @@ TEST="$PY -m pytest -q -p no:anyio"            # the test command
 OMP="DYLD_FALLBACK_LIBRARY_PATH=$PWD/safespace/lib/python3.13/site-packages/sklearn/.dylibs"
 ```
 
-- The folder `safespace/` in the repository root is the Python environment,
-  not source code. Source code lives in `src/safespace/`.
+- The folder `aegis/` in the repository root is the Python environment,
+  not source code. Source code lives in `src/aegis/`.
 - Any command that imports `xgboost` must be prefixed with `env $OMP`, because
   this Mac has no system `libomp`. Example:
   `env $OMP $PY scripts/train_wrist.py`.
@@ -89,7 +89,7 @@ OMP="DYLD_FALLBACK_LIBRARY_PATH=$PWD/safespace/lib/python3.13/site-packages/skle
   in this repository regenerates.
 - Never hide or tune away a result that looks bad. Report it.
 - Never commit the paper draft PDF, personal recordings or face photos.
-- Never run `safespace_fusion/app.py` on a shared network (it starts a debug
+- Never run `aegis_fusion/app.py` on a shared network (it starts a debug
   server reachable by other machines).
 - Never store, log or upload anything a demo user sends.
 
@@ -121,15 +121,15 @@ code. Treat them as true unless a model file has changed since.
 
 ### C.1 The four models
 
-**Voice** (`safespace_fusion/models/speech_model.keras`): works.
+**Voice** (`aegis_fusion/models/speech_model.keras`): works.
 - 94.2% correct on all 1,440 RAVDESS clips (this includes clips it was
   trained on).
 - Changing the volume between 0.3x and 3x changes about 1% of the answers.
-- The preprocessing in `safespace_fusion/models/voice_model.py` (3 seconds
+- The preprocessing in `aegis_fusion/models/voice_model.py` (3 seconds
   from offset 0.5 s, 22,050 Hz, 40 MFCCs, zero-padded to 216 frames) is the
   one it was trained with. Loading audio any other way gives chance results.
 
-**Text** (`safespace_fusion/models/stress_classifier_epoch2/`): works on clear
+**Text** (`aegis_fusion/models/stress_classifier_epoch2/`): works on clear
 input.
 - Clearly stressed sentences score 0.94 to 0.97; neutral ones 0.13 to 0.31.
 - "I am not stressed at all, life is great." scores 0.60 (weak on negation).
@@ -155,7 +155,7 @@ as saved, and cannot be repaired by changing how images are prepared.
 - `features/scaler_scale.npy` is all zeros.
 - Across 25 combinations of image preparation the best AUC was 0.61.
 
-**Wrist** (`safespace_fusion/models/biomedical_model.pkl`): must be retrained.
+**Wrist** (`aegis_fusion/models/biomedical_model.pkl`): must be retrained.
 - Its output is 1.000 for every skin temperature up to 31.9 °C and 0.000 from
   32.1 °C upward, whatever the other five inputs are.
 - It was trained on one person (WESAD subject 14) with a random 80:20 split.
@@ -171,7 +171,7 @@ as saved, and cannot be repaired by changing how images are prepared.
   0.65. Three modalities reporting more stress lowers the result.
 - A modality whose score falls gets weight zero. If all fall together, every
   weight is zero and the code divides by zero.
-- The paper's Table 15 is the output of `safespace_fusion/main.py`, where the
+- The paper's Table 15 is the output of `aegis_fusion/main.py`, where the
   wrist input is random numbers and the voice and face inputs are the same
   file at every step.
 
@@ -181,12 +181,12 @@ as saved, and cannot be repaired by changing how images are prepared.
   `ed3838414fb102587d0ca26d5cd21542ba0088db`.
 - Remote: `https://github.com/parthsharma1899/SafeSpace.git` (public).
 - Five personal media files are tracked in the public repository:
-  `safespace_fusion/models/parth.wav`, `safespace_fusion/uploads/parth.wav`,
-  `safespace_fusion/uploads/stress2.jpg`,
-  `safespace_fusion/models/models_face/stress1.jpg`,
-  `safespace_fusion/models/models_face/stress2.jpg`.
+  `aegis_fusion/models/parth.wav`, `aegis_fusion/uploads/parth.wav`,
+  `aegis_fusion/uploads/stress2.jpg`,
+  `aegis_fusion/models/models_face/stress1.jpg`,
+  `aegis_fusion/models/models_face/stress2.jpg`.
 - `.git` contains 2.19 GB of leftover `tmp_pack_*` files.
-- `.gitignore` has the line `safespace/`, which also hides `src/safespace/`
+- `.gitignore` has the line `aegis/`, which also hides `src/aegis/`
   from git. Step 0.2 fixes this.
 - The paper draft is the untracked file
   `Technical_paper___ELC_Group_2__Parth_ (2).pdf` in the repository root.
@@ -200,12 +200,12 @@ them, do not rewrite them.
 | Path | Contents |
 |---|---|
 | `docs/protocol.md` | Evaluation rules and numbered targets, written before any result. |
-| `src/safespace/fusion/base.py` | `FusionResult`, `clean_scores`, `per_step_rate`. |
-| `src/safespace/fusion/v1.py` | `PaperWMSS` (exact port of the paper's formula), `GuardedPaperWMSS`. |
-| `src/safespace/fusion/baselines.py` | `Instant`, `StaticWeights`, `Smoothed`, `OracleKalman`. |
-| `src/safespace/fusion/v2.py` | `ResidualPersistenceV2`, `V2Config`. |
-| `src/safespace/fusion/alert.py` | `stress_level`, `AlertRule`. |
-| `src/safespace/sim/` | `simulator.py`, `metrics.py`, `benchmark.py`. |
+| `src/aegis/fusion/base.py` | `FusionResult`, `clean_scores`, `per_step_rate`. |
+| `src/aegis/fusion/v1.py` | `PaperWMSS` (exact port of the paper's formula), `GuardedPaperWMSS`. |
+| `src/aegis/fusion/baselines.py` | `Instant`, `StaticWeights`, `Smoothed`, `OracleKalman`. |
+| `src/aegis/fusion/v2.py` | `ResidualPersistenceV2`, `V2Config`. |
+| `src/aegis/fusion/alert.py` | `stress_level`, `AlertRule`. |
+| `src/aegis/sim/` | `simulator.py`, `metrics.py`, `benchmark.py`. |
 | `tests/` | 4 test files, 136 tests. |
 | `scripts/run_fusion_benchmark.py` | Tunes on seeds 0 to 99, reports on seeds 1000 to 1199. |
 | `results/` | `fusion_benchmark.md`, `fusion_benchmark.csv`, `fusion_tuning.json`. No figures yet. |
@@ -247,8 +247,8 @@ Tuned `v2` settings: `floor_std` 0.05, `base_gain` 0.3, `surprise_k` 2.5,
   git branch --show-current
   git rev-parse HEAD
   ls docs/protocol.md pyproject.toml scripts/run_fusion_benchmark.py \
-     src/safespace/fusion/v1.py src/safespace/fusion/v2.py \
-     src/safespace/sim/simulator.py results/fusion_tuning.json
+     src/aegis/fusion/v1.py src/aegis/fusion/v2.py \
+     src/aegis/sim/simulator.py results/fusion_tuning.json
   $TEST
   ```
 - Check: the branch is `revamp`; HEAD is the commit in C.3; every listed file
@@ -256,7 +256,7 @@ Tuned `v2` settings: `floor_std` 0.05, `base_gain` 0.3, `surprise_k` 2.5,
 - If it fails: STOP. Report which line differs. Do not recreate files.
 
 **0.2 Fix `.gitignore`.**
-- Do: change the line `safespace/` to `/safespace/`. Add these lines:
+- Do: change the line `aegis/` to `/aegis/`. Add these lines:
   ```
   artifacts/
   Technical_paper*.pdf
@@ -269,8 +269,8 @@ Tuned `v2` settings: `floor_std` 0.05, `base_gain` 0.3, `surprise_k` 2.5,
 - Check: both files exist.
 
 **0.4 Back up the model weights outside the repository.**
-- Do: `mkdir -p ~/SafeSpace-backup && cp -R safespace_fusion/models ~/SafeSpace-backup/models-2026-11-15`
-- Check: `du -sh ~/SafeSpace-backup/models-2026-11-15` reports about 3.1 GB.
+- Do: `mkdir -p ~/Aegis-backup && cp -R aegis_fusion/models ~/Aegis-backup/models-2026-11-15`
+- Check: `du -sh ~/Aegis-backup/models-2026-11-15` reports about 3.1 GB.
 
 **0.5 Ask the owner three questions.** ASK FIRST. Ask them together, word for
 word, and record each answer in `docs/decisions.md`:
@@ -297,11 +297,11 @@ before any commit is made on `revamp`.
   $PY -m pip install git-filter-repo
   WORK=$(mktemp -d) && git clone https://github.com/parthsharma1899/SafeSpace.git "$WORK/rewrite" && cd "$WORK/rewrite"
   "$REPO/safespace/bin/git-filter-repo" --invert-paths \
-    --path safespace_fusion/models/parth.wav \
-    --path safespace_fusion/uploads/parth.wav \
-    --path safespace_fusion/uploads/stress2.jpg \
-    --path safespace_fusion/models/models_face/stress1.jpg \
-    --path safespace_fusion/models/models_face/stress2.jpg
+    --path aegis_fusion/models/parth.wav \
+    --path aegis_fusion/uploads/parth.wav \
+    --path aegis_fusion/uploads/stress2.jpg \
+    --path aegis_fusion/models/models_face/stress1.jpg \
+    --path aegis_fusion/models/models_face/stress2.jpg
   git log --all --name-only --format= | sort -u | grep -E "parth\.wav|stress[12]\.jpg"
   git log --oneline | wc -l
   ```
@@ -316,12 +316,12 @@ before any commit is made on `revamp`.
   git fetch origin
   git branch -f main origin/main
   git reset --soft origin/main
-  git rm -q --cached safespace_fusion/models/parth.wav safespace_fusion/uploads/parth.wav \
-    safespace_fusion/uploads/stress2.jpg safespace_fusion/models/models_face/stress1.jpg \
-    safespace_fusion/models/models_face/stress2.jpg
-  rm safespace_fusion/models/parth.wav safespace_fusion/uploads/parth.wav \
-    safespace_fusion/uploads/stress2.jpg safespace_fusion/models/models_face/stress1.jpg \
-    safespace_fusion/models/models_face/stress2.jpg
+  git rm -q --cached aegis_fusion/models/parth.wav aegis_fusion/uploads/parth.wav \
+    aegis_fusion/uploads/stress2.jpg aegis_fusion/models/models_face/stress1.jpg \
+    aegis_fusion/models/models_face/stress2.jpg
+  rm aegis_fusion/models/parth.wav aegis_fusion/uploads/parth.wav \
+    aegis_fusion/uploads/stress2.jpg aegis_fusion/models/models_face/stress1.jpg \
+    aegis_fusion/models/models_face/stress2.jpg
   ```
 - Check: `git rev-parse HEAD` equals `git rev-parse origin/main`;
   `git ls-files | grep -E "parth\.wav|stress[12]\.jpg"` prints nothing;
@@ -382,9 +382,9 @@ The fusion code exists (C.4). This phase verifies it, finishes the benchmark
 outputs and documents the method.
 
 **2.1 Add the tuned settings as a named constant.**
-- Do: in `src/safespace/fusion/v2.py`, after the `V2Config` class, add
+- Do: in `src/aegis/fusion/v2.py`, after the `V2Config` class, add
   `TUNED = V2Config(floor_std=0.05, base_gain=0.3, surprise_k=2.5, var_rate=0.05, carry=6.0)`.
-  Export `TUNED` from `src/safespace/fusion/__init__.py`. Do not change the
+  Export `TUNED` from `src/aegis/fusion/__init__.py`. Do not change the
   defaults inside `V2Config`.
 - Do: in `tests/test_fusion_properties.py`, add
   `ResidualPersistenceV2(MODS, TUNED, name="v2-tuned")` to the list returned
@@ -451,18 +451,18 @@ outputs and documents the method.
 - Do:
   ```bash
   mkdir -p artifacts/text artifacts/voice artifacts/face artifacts/wrist
-  cp -R safespace_fusion/models/stress_classifier_epoch2 artifacts/text/
-  cp safespace_fusion/models/speech_model.keras artifacts/voice/
-  cp safespace_fusion/models/elm_weights-001.npz artifacts/face/
-  cp -R safespace_fusion/models/features artifacts/face/
-  cp -R safespace_fusion/models/models_face/resnet50_features safespace_fusion/models/models_face/vit_features artifacts/face/
+  cp -R aegis_fusion/models/stress_classifier_epoch2 artifacts/text/
+  cp aegis_fusion/models/speech_model.keras artifacts/voice/
+  cp aegis_fusion/models/elm_weights-001.npz artifacts/face/
+  cp -R aegis_fusion/models/features artifacts/face/
+  cp -R aegis_fusion/models/models_face/resnet50_features aegis_fusion/models/models_face/vit_features artifacts/face/
   ```
 - Check: `du -sh artifacts` reports about 3.1 GB; `git status --short` does
   not list `artifacts/`.
 
 **3.0.2 The common interface.**
-- Do: create `src/safespace/models/__init__.py` and
-  `src/safespace/models/base.py` containing:
+- Do: create `src/aegis/models/__init__.py` and
+  `src/aegis/models/base.py` containing:
   ```python
   @dataclass(frozen=True)
   class ModalityScore:
@@ -471,7 +471,7 @@ outputs and documents the method.
       reason: str = ""      # why it is unavailable
 
   def artifacts_dir() -> Path:
-      """Folder holding model weights: $SAFESPACE_ARTIFACTS, else <repo>/artifacts."""
+      """Folder holding model weights: $AEGIS_ARTIFACTS, else <repo>/artifacts."""
   ```
   Every model wrapper is a class with `load()` (loads weights once; safe to
   call twice) and `predict(...) -> ModalityScore`. A wrapper never returns a
@@ -492,7 +492,7 @@ outputs and documents the method.
 **3.0.4 Declare the packages the models need.**
 - Do: in `pyproject.toml`, add `"scipy>=1.11"` to `dependencies`, and add an
   optional group `models` listing, with the exact versions found in
-  `safespace_fusion/requirements.txt`: `joblib`, `librosa`, `opencv-python`,
+  `aegis_fusion/requirements.txt`: `joblib`, `librosa`, `opencv-python`,
   `pandas`, `scikit-learn`, `tensorflow`, `torch`, `transformers`, `xgboost`.
   All of these are already installed in the environment; install nothing.
 - Every test that needs a file under `data/` or `artifacts/` must start with
@@ -515,8 +515,8 @@ outputs and documents the method.
 - If the download stops early: run the same `curl` line again; it resumes.
 
 **3A.2 Loader.**
-- Do: create `src/safespace/data/__init__.py` and
-  `src/safespace/data/wesad.py` with
+- Do: create `src/aegis/data/__init__.py` and
+  `src/aegis/data/wesad.py` with
   `load_subject(path) -> WesadSubject` holding `bvp` (64 Hz), `eda` (4 Hz),
   `acc` (32 Hz, 3 columns) and `label` (700 Hz).
 - The `.pkl` files are Python 2 pickles. Read them with a `pickle.Unpickler`
@@ -533,7 +533,7 @@ outputs and documents the method.
   add it to the allowed list.
 
 **3A.3 Features.**
-- Do: create `src/safespace/models/wrist_features.py` with one function
+- Do: create `src/aegis/models/wrist_features.py` with one function
   `window_features(bvp, eda, acc, eda_ref) -> dict | None` for one window:
 
   | Feature | How |
@@ -586,7 +586,7 @@ outputs and documents the method.
   features, do not add temperature, do not tune.
 
 **3A.5 Wrapper.**
-- Do: create `src/safespace/models/wrist.py`: class `WristModel` with
+- Do: create `src/aegis/models/wrist.py`: class `WristModel` with
   `load()`, `calibrate(pulse, conductance, rate_pulse, rate_conductance) ->
   Baseline` (needs at least 120 seconds) and
   `predict(pulse, conductance, rate_pulse, rate_conductance, baseline) ->
@@ -613,7 +613,7 @@ outputs and documents the method.
   and columns `text` and `label`.
 
 **3B.2 Wrapper.**
-- Do: create `src/safespace/models/text.py`: class `TextModel`. `predict(text)`
+- Do: create `src/aegis/models/text.py`: class `TextModel`. `predict(text)`
   returns unavailable with reason `"no text"` when the text is empty or only
   whitespace. Otherwise: tokenize with truncation at 512 tokens, softmax,
   score = probability of class index 1. Load from `artifacts/text/`.
@@ -648,9 +648,9 @@ outputs and documents the method.
   `find data/raw/ravdess -name "*.wav" | wc -l` prints 1440.
 
 **3C.2 Wrapper.**
-- Do: create `src/safespace/models/voice.py`: class `VoiceModel`. The feature
+- Do: create `src/aegis/models/voice.py`: class `VoiceModel`. The feature
   code must be a character-for-character copy of `extract_features` in
-  `safespace_fusion/models/voice_model.py`
+  `aegis_fusion/models/voice_model.py`
   (`librosa.load(path, duration=3, offset=0.5)`, 40 MFCCs, zero-pad to 216
   frames). `predict(path)` returns unavailable with reason
   `"clip shorter than 1 s"` or `"clip is silent"` (peak amplitude below
@@ -687,15 +687,15 @@ therefore shipped switched off unless the owner approves step 3D.3.
   `emotion`, `pixels`, `Usage`.
 
 **3D.2 Wrapper and recorded evaluation.**
-- Do: create `src/safespace/models/face.py`: class `FaceModel`. It loads the
+- Do: create `src/aegis/models/face.py`: class `FaceModel`. It loads the
   two feature extractors and the ELM weights once in `load()`, never per
   call. It reproduces the original computation in
-  `safespace_fusion/models/facial_model.py` exactly (Haar face detection,
+  `aegis_fusion/models/facial_model.py` exactly (Haar face detection,
   crop, resize to 224, divide by 255, concatenate ResNet and ViT features,
   subtract `scaler_mean`, leaky ReLU with slope 0.01, clip to [0, 1]).
   `predict(path)` returns unavailable with reason `"unreadable image"` or
   `"no face detected"`. The class has an attribute `enabled`, read from the
-  environment variable `SAFESPACE_ENABLE_FACE`, default off. When off,
+  environment variable `AEGIS_ENABLE_FACE`, default off. When off,
   `predict` returns unavailable with reason
   `"face model disabled: saved files do not reproduce the paper"`.
 - Do: create `scripts/eval_face.py`. It takes up to 100 test images per
@@ -741,7 +741,7 @@ this laptop and writes new files next to the originals. Which do you want?"
 ### 3E Calibration and model cards
 
 **3E.1 Calibration.**
-- Do: create `src/safespace/models/calibration.py` with
+- Do: create `src/aegis/models/calibration.py` with
   `fit_platt(scores, labels) -> (a, b)` and
   `apply_platt(score, a, b) = 1 / (1 + exp(-(a * logit(clip(score, 1e-4, 1 - 1e-4)) + b)))`.
   Fit with `sklearn.linear_model.LogisticRegression(C=1e6)` on the logit of
@@ -839,7 +839,7 @@ repository.
   and add them to `pyproject.toml` under an optional group `api`.
 
 **5.2 API.**
-- Do: create `src/safespace/api/app.py` with a function `create_app(models)`
+- Do: create `src/aegis/api/app.py` with a function `create_app(models)`
   so tests can pass stub models.
 
   | Endpoint | Request | Response |
@@ -878,7 +878,7 @@ repository.
   8. A modality whose model is unavailable or disabled is passed to the
      fusion as missing, never as a number.
   9. The app binds to `127.0.0.1` and has no debug mode.
-- Run command to document: `$PY -m uvicorn safespace.api.app:app --host 127.0.0.1 --port 8080`
+- Run command to document: `$PY -m uvicorn aegis.api.app:app --host 127.0.0.1 --port 8080`
 - Check: `tests/test_api.py` covers rules 1, 4, 5, 6 and 8 with stub models
   and passes; the server starts and `curl -s localhost:8080/health` answers.
 
@@ -946,7 +946,7 @@ playground page with GitHub Pages?"
 
 **7.1**
 - Do: `$PY -m pip install google-genai`. Create
-  `src/safespace/api/support.py` with `support_message(level, top_modality, trend) -> str`.
+  `src/aegis/api/support.py` with `support_message(level, top_modality, trend) -> str`.
 - Low returns exactly: "You seem to be doing fine. Keep going."
 - Medium returns exactly: "Things look a little tense. A few slow breaths or
   a short break might help."
@@ -974,12 +974,12 @@ into a `legacy/` folder?"
 - Do:
   ```bash
   mkdir -p legacy artifacts/legacy
-  git mv safespace_fusion legacy/app
+  git mv aegis_fusion legacy/app
   git mv Untitled.py legacy/notebook_export.py
   git mv scripts/check_models.py scripts/download_models.py scripts/model_artifacts.py scripts/upload_models_to_hf.py legacy/
   ```
   Then change every `.gitignore` line that begins with
-  `safespace_fusion/models/` to begin with `legacy/app/models/`, and change
+  `aegis_fusion/models/` to begin with `legacy/app/models/`, and change
   the path in `tests/test_fusion_v1.py` (`LEGACY = ...`) to
   `legacy/app/fusion_engine.py`.
 - Check: `git status --short` shows renames and those two edits only;

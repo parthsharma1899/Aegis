@@ -1,10 +1,10 @@
-"""SafeSpace API: a stress check-in backend.
+"""Aegis API: a stress check-in backend.
 
 Create the app with `create_app(bundle, accounts, verifier)`, passing a model
 bundle (RealBundle in production, StubBundle in tests), an account store and a
 sign-in verifier. Run it with:
 
-    uvicorn safespace.api.app:app --host 127.0.0.1 --port 8080
+    uvicorn aegis.api.app:app --host 127.0.0.1 --port 8080
 
 It binds to localhost and has no debug mode. Settings come from the environment
 or the repo-root `.env` (see `.env.example`).
@@ -46,7 +46,7 @@ from .support import support_message
 from .tracker import BASELINE_READINGS, replay
 
 MAX_UPLOAD = 16 * 1024 * 1024
-log = logging.getLogger("safespace.api")
+log = logging.getLogger("aegis.api")
 _UNSET = object()
 
 
@@ -87,12 +87,12 @@ def _trend(history: list[dict]) -> str:
 
 def store_from_env():
     """Where signed-in people's scores are kept: SQLite locally (default), or
-    Supabase's Postgres with SAFESPACE_STORE=supabase (the hosted app)."""
-    if os.environ.get("SAFESPACE_STORE", "sqlite").strip().lower() == "supabase":
+    Supabase's Postgres with AEGIS_STORE=supabase (the hosted app)."""
+    if os.environ.get("AEGIS_STORE", "sqlite").strip().lower() == "supabase":
         url = os.environ.get("SUPABASE_URL", "").strip()
         key = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
         if not (url and key):
-            raise RuntimeError("SAFESPACE_STORE=supabase needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY")
+            raise RuntimeError("AEGIS_STORE=supabase needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY")
         return SupabaseStore(url, key)
     return AccountStore()
 
@@ -110,7 +110,7 @@ def create_app(bundle=None, accounts=None, verifier=_UNSET) -> FastAPI:
         bundle.load()
         yield
 
-    app = FastAPI(title="SafeSpace", docs_url=None, redoc_url=None, lifespan=lifespan)
+    app = FastAPI(title="Aegis", docs_url=None, redoc_url=None, lifespan=lifespan)
 
     @app.exception_handler(StoreUnavailable)
     async def store_down(_request, exc):
@@ -308,13 +308,13 @@ def create_app(bundle=None, accounts=None, verifier=_UNSET) -> FastAPI:
 
 
 def _bundle_from_env():
-    """Real models, unless SAFESPACE_API_STUB=1 or no weights are installed at all,
+    """Real models, unless AEGIS_API_STUB=1 or no weights are installed at all,
     in which case the app runs in demo mode with fixed scores (and says so)."""
-    if os.environ.get("SAFESPACE_API_STUB") == "1" or not any(installed().values()):
+    if os.environ.get("AEGIS_API_STUB") == "1" or not any(installed().values()):
         return StubBundle()
     return RealBundle()
 
 
-# Module-level app for `uvicorn safespace.api.app:app`. Models load on startup, not at import.
+# Module-level app for `uvicorn aegis.api.app:app`. Models load on startup, not at import.
 load_env()
 app = create_app(_bundle_from_env())

@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from safespace.fusion import ResidualPersistenceV3, V3Config
+from aegis.fusion import ResidualPersistenceV3, V3Config
 
 MODS = ["wrist", "text", "voice", "face"]
 
@@ -115,7 +115,7 @@ def test_tuned_v3_matches_the_tuning_file():
     import json
     from pathlib import Path
 
-    from safespace.fusion.v3 import TUNED_V3
+    from aegis.fusion.v3 import TUNED_V3
 
     data = json.loads((Path(__file__).resolve().parents[1] / "results" / "fusion_tuning.json").read_text())
     for key, value in data["v3"].items():

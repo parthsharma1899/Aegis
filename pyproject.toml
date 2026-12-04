@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "safespace"
+name = "aegis"
 version = "0.2.0.dev0"
 description = "Multimodal stress estimation with residual-persistence fusion"
 readme = "README.md"

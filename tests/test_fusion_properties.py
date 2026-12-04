@@ -8,7 +8,7 @@ import pytest
 import json
 from pathlib import Path
 
-from safespace.fusion import TUNED, Instant, OracleKalman, ResidualPersistenceV2, ResidualPersistenceV3, Smoothed, StaticWeights, V2Config, V3Config
+from aegis.fusion import TUNED, Instant, OracleKalman, ResidualPersistenceV2, ResidualPersistenceV3, Smoothed, StaticWeights, V2Config, V3Config
 
 MODS = ["wrist", "text", "voice", "face"]
 

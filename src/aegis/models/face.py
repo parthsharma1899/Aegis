@@ -13,8 +13,8 @@ Two scoring paths share the owner's frozen ResNet, ViT and ELM hidden layer:
   saved output weights). Kept for reference; it scores at chance.
 
 The model is enabled by default when the refit files are present. Set
-SAFESPACE_ENABLE_FACE=0 to force it off, or =1 to force it on. The scoring path
-is chosen by SAFESPACE_FACE_MODE ("auto" = refit if available, "original", or
+AEGIS_ENABLE_FACE=0 to force it off, or =1 to force it on. The scoring path
+is chosen by AEGIS_FACE_MODE ("auto" = refit if available, "original", or
 "refit"); it defaults to "auto".
 """
 
@@ -60,7 +60,7 @@ class FaceModel:
 
     @property
     def enabled(self) -> bool:
-        env = os.environ.get("SAFESPACE_ENABLE_FACE", "").strip().lower()
+        env = os.environ.get("AEGIS_ENABLE_FACE", "").strip().lower()
         if env in _OFF:
             return False
         if env in _ON:
@@ -69,7 +69,7 @@ class FaceModel:
 
     @property
     def use_refit(self) -> bool:
-        mode = os.environ.get("SAFESPACE_FACE_MODE", "auto").strip().lower()
+        mode = os.environ.get("AEGIS_FACE_MODE", "auto").strip().lower()
         if mode == "original":
             return False
         if mode == "refit":

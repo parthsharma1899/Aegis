@@ -24,9 +24,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.models.base import artifacts_dir  # noqa: E402
-from safespace.models.face import COMPACT_ELM, FaceModel  # noqa: E402
-from safespace.sim.metrics import auc  # noqa: E402
+from aegis.models.base import artifacts_dir  # noqa: E402
+from aegis.models.face import COMPACT_ELM, FaceModel  # noqa: E402
+from aegis.sim.metrics import auc  # noqa: E402
 
 STRESSED_FER = {0, 1, 2, 4}
 

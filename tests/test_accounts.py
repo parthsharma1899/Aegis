@@ -15,12 +15,12 @@ sys.path.insert(0, str(Path(__file__).parent))  # for fake_postgrest
 from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from safespace.api import bundle as bundle_mod  # noqa: E402
-from safespace.api.app import _bundle_from_env, create_app  # noqa: E402
-from safespace.api.auth import SupabaseVerifier, public_config  # noqa: E402
-from safespace.api.bundle import StubBundle  # noqa: E402
-from safespace.api.store import AccountStore  # noqa: E402
-from safespace.api.tracker import BASELINE_READINGS  # noqa: E402
+from aegis.api import bundle as bundle_mod  # noqa: E402
+from aegis.api.app import _bundle_from_env, create_app  # noqa: E402
+from aegis.api.auth import SupabaseVerifier, public_config  # noqa: E402
+from aegis.api.bundle import StubBundle  # noqa: E402
+from aegis.api.store import AccountStore  # noqa: E402
+from aegis.api.tracker import BASELINE_READINGS  # noqa: E402
 
 URL = "https://example-project.supabase.co"
 KEY = ec.generate_private_key(ec.SECP256R1())
@@ -44,7 +44,7 @@ def db(request, tmp_path):
         return AccountStore(tmp_path / "accounts.db")
     from fake_postgrest import KEY as PUBLISHABLE, FakePostgrest
 
-    from safespace.api.supabase_store import SupabaseStore
+    from aegis.api.supabase_store import SupabaseStore
 
     fake = FakePostgrest()
     store = SupabaseStore("https://example-project.supabase.co", PUBLISHABLE, transport=fake.transport())
@@ -94,7 +94,7 @@ def test_unreachable_key_server_is_503_not_expired(db):
 
 def test_key_fetch_uses_a_certificate_bundle():
     certifi = pytest.importorskip("certifi")
-    from safespace.api.auth import _ssl_context
+    from aegis.api.auth import _ssl_context
 
     ctx = _ssl_context()
     assert ctx.verify_mode.name == "CERT_REQUIRED"
@@ -203,8 +203,8 @@ def test_delete_my_data_removes_everything(c):
 # ---- demo mode when no weights are installed -------------------------------------
 
 def test_demo_mode_when_no_weights(monkeypatch, tmp_path):
-    monkeypatch.setenv("SAFESPACE_ARTIFACTS", str(tmp_path))
-    monkeypatch.delenv("SAFESPACE_API_STUB", raising=False)
+    monkeypatch.setenv("AEGIS_ARTIFACTS", str(tmp_path))
+    monkeypatch.delenv("AEGIS_API_STUB", raising=False)
     assert bundle_mod.installed() == {"wrist": False, "text": False, "voice": False, "face": False}
     b = _bundle_from_env()
     assert b.is_stub
@@ -221,7 +221,7 @@ def test_demo_mode_when_no_weights(monkeypatch, tmp_path):
 def supa():
     from fake_postgrest import KEY as PUBLISHABLE, FakePostgrest
 
-    from safespace.api.supabase_store import SupabaseStore
+    from aegis.api.supabase_store import SupabaseStore
 
     fake = FakePostgrest()
     store = SupabaseStore("https://example-project.supabase.co", PUBLISHABLE, transport=fake.transport())
@@ -251,7 +251,7 @@ def test_supabase_rows_hold_only_scores(supa):
 
 
 def test_supabase_outage_is_503():
-    from safespace.api.supabase_store import SupabaseStore
+    from aegis.api.supabase_store import SupabaseStore
 
     def down(_request):
         raise httpx.ConnectError("no route to host")

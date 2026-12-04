@@ -8,12 +8,12 @@ from model_artifacts import MODELS_DIR, REQUIRED_FILES, missing_required_files
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Download SafeSpace model artifacts from a Hugging Face Hub repo."
+        description="Download Aegis model artifacts from a Hugging Face Hub repo."
     )
     parser.add_argument(
         "--repo-id",
         required=True,
-        help="Hugging Face repo id, for example username/safespace-fusion-models.",
+        help="Hugging Face repo id, for example username/aegis-fusion-models.",
     )
     parser.add_argument(
         "--repo-type",

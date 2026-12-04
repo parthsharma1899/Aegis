@@ -6,7 +6,7 @@ export function Consent({ onAgree, onSignOut, busy, error }: { onAgree: () => vo
     <section className="consent">
       <div className="section-head">
         <h1>Before your first check-in</h1>
-        <p className="muted">SafeSpace learns what's normal for you by keeping your results over time.</p>
+        <p className="muted">Aegis learns what's normal for you by keeping your results over time.</p>
       </div>
       <article className="card">
         <ul className="plain-list">
@@ -15,7 +15,7 @@ export function Consent({ onAgree, onSignOut, busy, error }: { onAgree: () => vo
           <li><CheckIcon /><span><b>Your control:</b> you can delete everything we've kept at any time from your account page.</span></li>
         </ul>
         <p className="note">
-          SafeSpace is a research prototype, not a medical device. Its readings can be wrong and should not be used to
+          Aegis is a research prototype, not a medical device. Its readings can be wrong and should not be used to
           make decisions about your health.
         </p>
       </article>
@@ -66,14 +66,14 @@ export function Account({
       <article className="card">
         <header><h2>Your data</h2></header>
         <p>
-          SafeSpace has kept the scores from <b>{checkins}</b> check-in{checkins === 1 ? "" : "s"}. Never your words,
+          Aegis has kept the scores from <b>{checkins}</b> check-in{checkins === 1 ? "" : "s"}. Never your words,
           voice or photos.
         </p>
         {!confirming ? (
           <button className="btn danger" onClick={() => setConfirming(true)}>Delete my data</button>
         ) : (
           <div className="confirm">
-            <p><b>Delete all {checkins} saved check-ins?</b> SafeSpace will forget your baseline and start learning it again. This can't be undone.</p>
+            <p><b>Delete all {checkins} saved check-ins?</b> Aegis will forget your baseline and start learning it again. This can't be undone.</p>
             <div className="actions">
               <button className="btn danger" onClick={remove} disabled={busy}>{busy ? "Deleting…" : "Yes, delete everything"}</button>
               <button className="btn ghost" onClick={() => setConfirming(false)} disabled={busy}>Cancel</button>

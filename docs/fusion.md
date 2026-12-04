@@ -1,7 +1,7 @@
 # The fusion method
 
 Each of the four models outputs a stress score between 0 and 1. Fusion combines
-the scores available at each moment into one score over time. SafeSpace's main
+the scores available at each moment into one score over time. Aegis's main
 method is **v3**. This page explains the idea behind it, how it evolved from the
 paper's original formula (v1) through an intermediate redesign (v2), and how all
 three compare.
@@ -13,7 +13,7 @@ small v1 arithmetic examples are properties of the formula, asserted in
 
 ## The idea
 
-SafeSpace is meant for **continuous monitoring**. Every person has a baseline,
+Aegis is meant for **continuous monitoring**. Every person has a baseline,
 a normal level, for each signal. Against that baseline:
 
 - a sudden jump in one signal is a **residual**: something may have changed;
@@ -200,7 +200,7 @@ v2 kept residual and persistence but used them to decide how much to *trust*
 each signal: a signal was trusted less if it was jumpy or sat away from the
 others. That rewards agreement, which is why it wins when every signal tracks
 the same stress and loses badly when one signal is the only one that is right.
-It is kept in `src/safespace/fusion/v2.py` as a comparison.
+It is kept in `src/aegis/fusion/v2.py` as a comparison.
 
 ## Limits
 
@@ -212,7 +212,7 @@ It is kept in `src/safespace/fusion/v2.py` as a comparison.
   exactly what those datasets will decide, and it determines whether v3's
   strength or its weak spot matters more.
 - In the web app, the baseline builds over a person's saved check-ins
-  (`src/safespace/api/tracker.py`). A signal's baseline is the person's own
+  (`src/aegis/api/tracker.py`). A signal's baseline is the person's own
   after 6 readings of it (more than the 5-reading warmup); until then a result
   is close to the plain average, starting from each model's calm score
   (`results/calibration.md`).

@@ -37,7 +37,7 @@ export function peakLevel(samples: Float32Array): number {
 /** Turn a getUserMedia failure into a sentence a person can act on. */
 export function mediaErrorMessage(err: unknown, device: "camera" | "microphone"): string {
   if (typeof window !== "undefined" && (!window.isSecureContext || !navigator.mediaDevices)) {
-    return `Your browser only allows the ${device} on a secure page. Open SafeSpace at http://localhost:5173 instead.`;
+    return `Your browser only allows the ${device} on a secure page. Open Aegis at http://localhost:5173 instead.`;
   }
   const name = err instanceof DOMException ? err.name : "";
   switch (name) {

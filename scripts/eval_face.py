@@ -16,7 +16,7 @@ from pathlib import Path
 
 # This script records the ORIGINAL saved pipeline's behaviour (the chance result),
 # independent of whether the 2026 ELM re-fit is present.
-os.environ["SAFESPACE_FACE_MODE"] = "original"
+os.environ["AEGIS_FACE_MODE"] = "original"
 
 import numpy as np
 import pandas as pd
@@ -24,8 +24,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.models.face import FaceModel  # noqa: E402
-from safespace.sim.metrics import auc  # noqa: E402
+from aegis.models.face import FaceModel  # noqa: E402
+from aegis.sim.metrics import auc  # noqa: E402
 
 TEST_CSV = ROOT / "data" / "raw" / "fer2013" / "test.csv"
 RESULTS = ROOT / "results"

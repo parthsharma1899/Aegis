@@ -26,7 +26,7 @@ import jwt
 
 ALGORITHMS = ["ES256", "RS256"]
 AUDIENCE = "authenticated"
-log = logging.getLogger("safespace.auth")
+log = logging.getLogger("aegis.auth")
 
 
 class AuthError(Exception):

@@ -68,14 +68,14 @@ export function SignIn({ onBack }: { onBack: () => void }) {
 
   const title = { signin: "Welcome back", signup: "Create your account", reset: "Reset your password" }[mode];
   const action = { signin: "Sign in", signup: "Create account", reset: "Send reset link" }[mode];
-  const intro = "An account lets SafeSpace learn what's normal for you, so each check-in is compared with your own baseline.";
+  const intro = "An account lets Aegis learn what's normal for you, so each check-in is compared with your own baseline.";
 
   // With Google on, it is the main way in; email stays available behind a link.
   if (google && !emailOpen) {
     return (
       <section className="auth">
         <div className="section-head">
-          <h1>Sign in to SafeSpace</h1>
+          <h1>Sign in to Aegis</h1>
           <p className="muted">{intro}</p>
         </div>
         <div className="card form">

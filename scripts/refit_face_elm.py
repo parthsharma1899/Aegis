@@ -30,8 +30,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.models.base import artifacts_dir  # noqa: E402
-from safespace.sim.metrics import auc  # noqa: E402
+from aegis.models.base import artifacts_dir  # noqa: E402
+from aegis.sim.metrics import auc  # noqa: E402
 
 FER = ROOT / "data" / "raw" / "fer2013"
 CACHE = ROOT / "data" / "face_feats"

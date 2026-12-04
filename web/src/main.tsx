@@ -106,7 +106,7 @@ function App() {
       })
       .catch(() => {
         setConfig({ auth: null, baseline_readings: 6, demo: false });
-        setError("We couldn't reach the SafeSpace service. Please check it is running and reload.");
+        setError("We couldn't reach the Aegis service. Please check it is running and reload.");
         setScreen("welcome");
       });
     return () => unsubscribe();
@@ -192,8 +192,8 @@ function App() {
   return (
     <div className="shell">
       <header className="topbar">
-        <button className="brand" onClick={() => go(homeScreen)} aria-label="SafeSpace home">
-          <Logo /> <span>SafeSpace</span>
+        <button className="brand" onClick={() => go(homeScreen)} aria-label="Aegis home">
+          <Logo /> <span>Aegis</span>
         </button>
         {session && mode === "account" && me?.consented && (
           <button className="btn ghost small" onClick={() => go("account")}><UserIcon /> Account</button>
@@ -203,7 +203,7 @@ function App() {
       {isFramed() && (
         <p className="demo-banner frame-banner">
           For the camera, microphone and Google sign-in,{" "}
-          <a href={window.location.origin} target="_blank" rel="noopener">open SafeSpace in its own tab</a>.
+          <a href={window.location.origin} target="_blank" rel="noopener">open Aegis in its own tab</a>.
         </p>
       )}
 
@@ -221,7 +221,7 @@ function App() {
             <h1>How are you, really?</h1>
             <p className="lede">
               A one-minute stress check-in. Tell us how you feel, read one sentence aloud and take a quick selfie.
-              SafeSpace combines what it picks up into a gentle reading of your stress, and suggests something that
+              Aegis combines what it picks up into a gentle reading of your stress, and suggests something that
               might help.
             </p>
             <ul className="features">
@@ -254,7 +254,7 @@ function App() {
               <h1>{me.checkins === 0 ? "Your first check-in" : "Welcome back"}</h1>
               <p className="muted">
                 {me.checkins === 0
-                  ? "Each check-in teaches SafeSpace a little more about what's normal for you."
+                  ? "Each check-in teaches Aegis a little more about what's normal for you."
                   : `You've checked in ${me.checkins} time${me.checkins === 1 ? "" : "s"}.`}
               </p>
             </div>
@@ -353,7 +353,7 @@ function App() {
               </button>
             </div>
 
-            <h2 className="sub">What SafeSpace picked up</h2>
+            <h2 className="sub">What Aegis picked up</h2>
             <Breakdown result={result} earlier={guestHistory.slice(0, -1)} />
             {result.spread !== null && result.spread > 0.25 && (
               <p className="note">Your signals disagreed with each other, so this reading is less certain than usual.</p>
@@ -368,7 +368,7 @@ function App() {
 
             {mode === "guest" && config?.auth && (
               <p className="note">
-                Want SafeSpace to learn your normal? <button className="btn link inline" onClick={() => go("signin")}>Create a free account</button>
+                Want Aegis to learn your normal? <button className="btn link inline" onClick={() => go("signin")}>Create a free account</button>
               </p>
             )}
 
@@ -386,7 +386,7 @@ function App() {
 
       <footer className="footer">
         <p>
-          SafeSpace is a research prototype, not a medical device, and can be wrong. If you feel unsafe or in crisis,
+          Aegis is a research prototype, not a medical device, and can be wrong. If you feel unsafe or in crisis,
           contact your local emergency number or a crisis line.
         </p>
       </footer>

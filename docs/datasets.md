@@ -1,6 +1,6 @@
 # Datasets
 
-One section per dataset: where it comes from, what SafeSpace uses from it, and
+One section per dataset: where it comes from, what Aegis uses from it, and
 its licence. Each section is filled in when that dataset is first downloaded.
 Datasets live under `data/` and are never committed. Check a dataset's licence
 here before publishing any weight trained on it.

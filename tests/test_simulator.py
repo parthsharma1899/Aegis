@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from safespace.sim import MODALITIES, SCENARIOS, generate, methods, run_session, score_method
-from safespace.sim.metrics import auc, evaluate, half_time
-from safespace.sim.simulator import STEP_DOWN, STEP_UP
+from aegis.sim import MODALITIES, SCENARIOS, generate, methods, run_session, score_method
+from aegis.sim.metrics import auc, evaluate, half_time
+from aegis.sim.simulator import STEP_DOWN, STEP_UP
 
 
 @pytest.mark.parametrize("name", list(SCENARIOS))

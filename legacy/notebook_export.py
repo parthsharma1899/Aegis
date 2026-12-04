@@ -1,27 +1,27 @@
-!mkdir -p safespace_fusion/models
+!mkdir -p aegis_fusion/models
 
 
 # Create core files
-open('safespace_fusion/fusion_engine.py', 'w').close()
-open('safespace_fusion/main.py', 'w').close()
+open('aegis_fusion/fusion_engine.py', 'w').close()
+open('aegis_fusion/main.py', 'w').close()
 
 # Create model files
-open('safespace_fusion/models/biomedical_model.py', 'w').close()
-open('safespace_fusion/models/behavioral_model.py', 'w').close()
-open('safespace_fusion/models/text_model.py', 'w').close()
-open('safespace_fusion/models/voice_model.py', 'w').close()
-open('safespace_fusion/models/facial_model.py', 'w').close()
+open('aegis_fusion/models/biomedical_model.py', 'w').close()
+open('aegis_fusion/models/behavioral_model.py', 'w').close()
+open('aegis_fusion/models/text_model.py', 'w').close()
+open('aegis_fusion/models/voice_model.py', 'w').close()
+open('aegis_fusion/models/facial_model.py', 'w').close()
 
 
 
-!tree safespace_fusion
+!tree aegis_fusion
 
 
 import os
 
-# Walk through the safespace_fusion directory and print all files/folders
-for root, dirs, files in os.walk("safespace_fusion"):
-    level = root.replace("safespace_fusion", "").count(os.sep)
+# Walk through the aegis_fusion directory and print all files/folders
+for root, dirs, files in os.walk("aegis_fusion"):
+    level = root.replace("aegis_fusion", "").count(os.sep)
     indent = " " * 4 * level
     print(f"{indent}{os.path.basename(root)}/")
     sub_indent = " " * 4 * (level + 1)
@@ -30,7 +30,7 @@ for root, dirs, files in os.walk("safespace_fusion"):
 
 
 
-!python3 safespace_fusion/main.py
+!python3 aegis_fusion/main.py
 
 
 !pip install transformers
@@ -45,7 +45,7 @@ pip install timm opencv-python torch torchvision
 
 
 
-!python safespace_fusion/main.py
+!python aegis_fusion/main.py
 
 
 import numpy as np

@@ -7,7 +7,7 @@ signal's score (empty if that signal was not used). The words, recordings and
 photos a person sends are never written here; they are deleted as soon as they
 are scored. Deleting an account's data removes every row.
 
-SQLite, at data/app/safespace.db (or $SAFESPACE_DB), for running locally; one
+SQLite, at data/app/aegis.db (or $AEGIS_DB), for running locally; one
 server process. The hosted app uses SupabaseStore (supabase_store.py) instead.
 Every method takes the signed-in Identity (auth.py).
 """
@@ -26,10 +26,10 @@ SIGNALS = ("wrist", "text", "voice", "face")
 
 
 def default_db_path() -> Path:
-    env = os.environ.get("SAFESPACE_DB")
+    env = os.environ.get("AEGIS_DB")
     if env:
         return Path(env)
-    return Path(__file__).resolve().parents[3] / "data" / "app" / "safespace.db"
+    return Path(__file__).resolve().parents[3] / "data" / "app" / "aegis.db"
 
 
 @dataclass(frozen=True)

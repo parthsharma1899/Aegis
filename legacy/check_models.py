@@ -18,7 +18,7 @@ def main():
             print(f"  - {path}")
         print()
         print("Download them with:")
-        print("  python scripts/download_models.py --repo-id YOUR_HF_USERNAME/safespace-fusion-models")
+        print("  python scripts/download_models.py --repo-id YOUR_HF_USERNAME/aegis-fusion-models")
         raise SystemExit(1)
 
     print(f"All required model artifacts are present in {MODELS_DIR}:")

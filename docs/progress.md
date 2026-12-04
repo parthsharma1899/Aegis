@@ -1,9 +1,9 @@
 # Execution progress log (one line per finished step of PLAN.md)
 
 0.1 | 2026-11-15 | done | starting state verified: branch revamp, HEAD ed38384, 136 tests pass
-0.2 | 2026-11-15 | done | .gitignore fixed: /safespace/, artifacts/, Technical_paper*.pdf; src/ now visible to git
+0.2 | 2026-11-15 | done | .gitignore fixed: /aegis/, artifacts/, Technical_paper*.pdf; src/ now visible to git
 0.3 | 2026-11-15 | done | created docs/progress.md and docs/decisions.md
-0.4 | 2026-11-15 | done | model weights backed up to ~/SafeSpace-backup/models-2026-11-15 (3.1 GB)
+0.4 | 2026-11-15 | done | model weights backed up to ~/Aegis-backup/models-2026-11-15 (3.1 GB)
 0.5 | 2026-11-15 | done | owner answered 3 questions (see docs/decisions.md): commit-per-phase yes, delete-garbage yes, rewrite-history yes
 0.6 | 2026-11-15 | done | git gc --prune=now: 2.19 GB garbage removed, 3 commits intact
 0.7 | 2026-11-15 | done | rewrote history, owner approved force-push; origin/main=49bb96d, 5 media files gone from history+disk+git, 136 tests pass
@@ -17,7 +17,7 @@
 
 
 3.0.1 | 2026-11-15 | done | copied weights to artifacts/ (3.1 GB, gitignored)
-3.0.2 | 2026-11-15 | done | src/safespace/models/base.py (ModalityScore, artifacts_dir); 3 tests pass
+3.0.2 | 2026-11-15 | done | src/aegis/models/base.py (ModalityScore, artifacts_dir); 3 tests pass
 3.0.3 | 2026-11-15 | done | docs/datasets.md created
 3.0.4 | 2026-11-15 | done | pyproject: scipy dep + models optional group
 3B.1 | 2026-11-15 | done | Dreaddit downloaded (715 test rows)
@@ -31,7 +31,7 @@ PRE | 2026-11-15 | wrote all wrist code ahead of WESAD: data/wesad.py, wrist_fea
 3C.2 | 2026-11-15 | done | voice wrapper matches original to 4dp (RAVDESS present)
 3C.3 | 2026-11-15 | done | eval_voice.py: 94.24% (in range 93.7-94.7); loudness-robust; voice card written
 WAIT | 2026-11-15 | blocked on: WESAD download (bg), face refit full run (bg)
-3D.3 | 2026-11-16 | done | FULL refit test AUC 0.7025 (>=0.70 PASS); added Platt squashing (platt.json); face model ON by default via refit path; original path still 0.5064 (SAFESPACE_FACE_MODE=original); card+claim+report updated
+3D.3 | 2026-11-16 | done | FULL refit test AUC 0.7025 (>=0.70 PASS); added Platt squashing (platt.json); face model ON by default via refit path; original path still 0.5064 (AEGIS_FACE_MODE=original); card+claim+report updated
 3D.4 | 2026-11-16 | done | face wrapper loads once; blank->no face; unreadable->reason; refit score in [0,1]; 5 tests pass
 3C.card | 2026-11-16 | done | voice model card written
 3D.cleanup | 2026-11-16 | done | removed 11GB face_feats memmaps; refit script now self-contained (saves platt.json)
@@ -61,10 +61,10 @@ PHASE4 | 2026-11-16 | exit check met | 4.1 done; 4.2/4.3/4.4 recorded WAITING on
 7.1 | 2026-11-16 | done | support.py: Low/Medium/High fixed; High+key -> Gemini (GEMINI_MODEL), 5s timeout, sends only level/modality/trend (no user data); falls back on no-key/error/no-model. 5 tests. app.py uses it directly; google-genai in api deps.
 8.2 | 2026-11-16 | done | README.md written; all numbers trace to results/
 8.4 | 2026-11-16 | done | .github/workflows/tests.yml (pytest + web build); clean-clone sim: 174 passed 7 skipped with data/artifacts hidden; fixed api/__init__ to lazy-import (support usable without fastapi)
-8.1 | 2026-11-16 | PENDING owner | move safespace_fusion -> legacy/ (ASK FIRST)
+8.1 | 2026-11-16 | PENDING owner | move aegis_fusion -> legacy/ (ASK FIRST)
 8.3 | 2026-11-16 | PENDING owner | code licence choice (ASK FIRST)
 8.5 | 2026-11-16 | PENDING owner | push revamp + open PR to main (ASK FIRST)
-8.1 | 2026-11-17 | done | moved safespace_fusion -> legacy/app, Untitled.py -> legacy/notebook_export.py, old HF scripts -> legacy/; updated gitignore, 2 test paths, README, voice docstring; 181 tests pass
+8.1 | 2026-11-17 | done | moved aegis_fusion -> legacy/app, Untitled.py -> legacy/notebook_export.py, old HF scripts -> legacy/; updated gitignore, 2 test paths, README, voice docstring; 181 tests pass
 8.3 | 2026-11-17 | skipped | owner chose no licence for now
 6.5 | 2026-11-17 | skipped | owner did not ask to publish the playground
 FIX | 2026-11-17 | done | live check-in 500: browser voice was WebM, server can't decode (no ffmpeg) and the error failed the whole request incl. photo. Browser now records WAV; API marks a failing signal unavailable instead of 500 (regression test).

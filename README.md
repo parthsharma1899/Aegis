@@ -1,4 +1,4 @@
-# SafeSpace
+# Aegis
 
 Multimodal stress estimation: four independent models score stress from wrist
 signals, typed text, voice and a face photo, and a fusion layer combines whatever
@@ -18,9 +18,9 @@ voice is another's tense one. A single reading compared with a population
 average says little; a change from *your* usual level, which lasts, says much
 more.
 
-**The vision:** SafeSpace runs in the background of a person's day. A wearable
+**The vision:** Aegis runs in the background of a person's day. A wearable
 streams wrist signals, and short check-ins add words, voice and a face photo.
-For every signal SafeSpace learns the person's **baseline**, notices a
+For every signal Aegis learns the person's **baseline**, notices a
 **residual** (a jump away from it), and gives more weight to a jump that
 **persists**. The fused score follows the signals that have moved away from
 that person's normal and stayed there, and a lasting rise prompts support
@@ -51,14 +51,14 @@ several signals at once, and a deployed server. See [Further steps](#further-ste
 
 ## What's in it
 
-- **A fusion method** (`src/safespace/fusion/`): **v3**, residual-persistence
+- **A fusion method** (`src/aegis/fusion/`): **v3**, residual-persistence
   fusion relative to each person's own baseline. A signal counts for more when
   it has moved away from that person's normal and stayed there. The paper's
   original formula is kept as `v1` and an intermediate redesign as `v2`; all are
   benchmarked against simple baselines on a score-level simulator.
-- **Four modality models** (`src/safespace/models/`), each with a measured model
+- **Four modality models** (`src/aegis/models/`), each with a measured model
   card in `docs/models/`.
-- **A web app** (`web/`, React) on a **FastAPI backend** (`src/safespace/api/`):
+- **A web app** (`web/`, React) on a **FastAPI backend** (`src/aegis/api/`):
   a one-minute stress check-in from what you write, a sentence read aloud and a
   selfie, with a results screen that shows what each signal picked up, how the
   result compares with your usual level, your recent check-ins and a guided
@@ -168,7 +168,7 @@ same AUC, scores within 0.0002 (`results/face_compact.md`).
 ```bash
 cp .env.example .env                   # then fill in the two Supabase values
 # backend (localhost only, no debug)
-uvicorn safespace.api.app:app --host 127.0.0.1 --port 8080
+uvicorn aegis.api.app:app --host 127.0.0.1 --port 8080
 # web app, then open http://localhost:5173
 cd web && npm install && npm run dev
 ```
@@ -196,16 +196,16 @@ cd web && npm install && npm run dev
 The server checks each request's sign-in token against the project's public
 signing keys, so it needs no Supabase secret. The web app gets both values from
 the API (`/config`), so it has no build settings. Without them, the app offers
-guest check-ins only. Saved scores live in SQLite at `data/app/safespace.db` (or
-`SAFESPACE_DB`).
+guest check-ins only. Saved scores live in SQLite at `data/app/aegis.db` (or
+`AEGIS_DB`).
 
 The web app calls the API at `/api`, which the dev server forwards to port 8080
-(set `SAFESPACE_API` to forward elsewhere, or `VITE_API_URL` to call another
+(set `AEGIS_API` to forward elsewhere, or `VITE_API_URL` to call another
 host directly). Camera and microphone need a secure page, so open it at
 `localhost`, not a network address. Voice is converted to WAV in the browser, so
 the server needs no audio codecs.
 
-Set `SAFESPACE_API_STUB=1` to force demo mode. For the High-stress support
+Set `AEGIS_API_STUB=1` to force demo mode. For the High-stress support
 message, set `GEMINI_API_KEY` and `GEMINI_MODEL` (without them, a fixed message
 is used). The ESP32 wearable streams through `scripts/wearable_bridge.py`.
 
@@ -219,7 +219,7 @@ is used). The ESP32 wearable streams through `scripts/wearable_bridge.py`.
   response returns; they are never stored.
 - For a signed-in person who has agreed, the scores of each check-in (one number
   per signal) and its time are stored under their Supabase user id; no name or
-  email is stored by SafeSpace. "Delete my data" on the account page removes
+  email is stored by Aegis. "Delete my data" on the account page removes
   all of it. Deleting the sign-in itself needs the Supabase dashboard.
 - Guest check-ins are kept in memory only, for 30 minutes.
 
@@ -257,7 +257,7 @@ If any dataset's authors object, make the Hugging Face repository private again
 | What to get | Why it is needed |
 |---|---|
 | A Gemini API key | Turns on generated support messages for High stress (set `GEMINI_API_KEY` and `GEMINI_MODEL`). Google's API terms apply. The app sends Gemini only the stress level, the main signal and the trend, never what a person wrote, said or looked like. |
-| Commercial licences and a regulatory check | Only if SafeSpace is ever offered commercially: a commercial RAVDESS licence (or a voice model retrained on commercially licensed speech), a fresh check of every dataset's terms, and advice on whether a stress-assessment app counts as a medical device where it is offered. |
+| Commercial licences and a regulatory check | Only if Aegis is ever offered commercially: a commercial RAVDESS licence (or a voice model retrained on commercially licensed speech), a fresh check of every dataset's terms, and advice on whether a stress-assessment app counts as a medical device where it is offered. |
 
 ### Work left
 
@@ -288,7 +288,7 @@ If any dataset's authors object, make the Hugging Face repository private again
      address, models downloaded at start-up) and `scripts/deploy_space.py`
      publishes it to a Space; it runs on any Docker host with small changes.
    - Saved scores move to Supabase's Postgres: run `deploy/supabase.sql` once in
-     the Supabase SQL Editor and set `SAFESPACE_STORE=supabase`. Each request
+     the Supabase SQL Editor and set `AEGIS_STORE=supabase`. Each request
      acts as the signed-in person, so row-level security keeps people to their
      own rows.
    - Add the address to Supabase's redirect URLs and Google's authorised
@@ -300,7 +300,7 @@ If any dataset's authors object, make the Hugging Face repository private again
 ## Layout
 
 ```
-src/safespace/      fusion, sim, models, data, api
+src/aegis/      fusion, sim, models, data, api
 web/                React web app (check-in, results, breathing exercise)
 scripts/            one script per reproducible result
 docs/               protocol, fusion method, claims, datasets, model cards

@@ -24,12 +24,12 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.fusion import GuardedPaperWMSS, Instant, ResidualPersistenceV2, ResidualPersistenceV3, Smoothed, TUNED  # noqa: E402
-from safespace.fusion.v3 import TUNED_V3  # noqa: E402
-from safespace.models.base import artifacts_dir  # noqa: E402
-from safespace.models.calibration import apply_platt  # noqa: E402
-from safespace.sim.metrics import auc, evaluate  # noqa: E402
-from safespace.sim.simulator import MODALITIES, SCENARIOS, generate  # noqa: E402
+from aegis.fusion import GuardedPaperWMSS, Instant, ResidualPersistenceV2, ResidualPersistenceV3, Smoothed, TUNED  # noqa: E402
+from aegis.fusion.v3 import TUNED_V3  # noqa: E402
+from aegis.models.base import artifacts_dir  # noqa: E402
+from aegis.models.calibration import apply_platt  # noqa: E402
+from aegis.sim.metrics import auc, evaluate  # noqa: E402
+from aegis.sim.simulator import MODALITIES, SCENARIOS, generate  # noqa: E402
 
 RESULTS = ROOT / "results"
 CACHE = ROOT / "data" / "cache"
@@ -64,7 +64,7 @@ def _voice_scores():
     cache = CACHE / "voice_scores.csv"
     if cache.exists():
         return _read_two_col(cache, "score", "stressed")
-    from safespace.models.voice import VoiceModel
+    from aegis.models.voice import VoiceModel
 
     files = sorted((ROOT / "data" / "raw" / "ravdess").glob("Actor_*/*.wav"))
     model = VoiceModel().load()
@@ -86,7 +86,7 @@ def _face_scores(per_class=150):
     import cv2
     import pandas as pd
 
-    from safespace.models.face import FaceModel
+    from aegis.models.face import FaceModel
 
     df = pd.read_csv(ROOT / "data" / "raw" / "fer2013" / "test.csv")
     df = pd.concat([g.sample(min(len(g), per_class), random_state=0) for _, g in df.groupby("emotion")]).reset_index(drop=True)

@@ -17,8 +17,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.models.text import TextModel  # noqa: E402
-from safespace.sim.metrics import auc  # noqa: E402
+from aegis.models.text import TextModel  # noqa: E402
+from aegis.sim.metrics import auc  # noqa: E402
 
 TEST_CSV = ROOT / "data" / "raw" / "dreaddit" / "dreaddit-test.csv"
 PROBES = ROOT / "tests" / "data" / "text_probes.txt"

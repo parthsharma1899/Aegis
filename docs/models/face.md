@@ -30,7 +30,7 @@ keeping the owner's ResNet, ViT file and ELM hidden layer unchanged
   validation split.
 
 The model is enabled by default when these re-fit files are present. Set
-`SAFESPACE_ENABLE_FACE=0` to turn it off; `SAFESPACE_FACE_MODE=original` runs the
+`AEGIS_ENABLE_FACE=0` to turn it off; `AEGIS_FACE_MODE=original` runs the
 paper's original (chance) path for comparison.
 
 ## Training data

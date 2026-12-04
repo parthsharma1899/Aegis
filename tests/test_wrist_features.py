@@ -3,7 +3,7 @@ import pytest
 
 pytest.importorskip("scipy")
 
-from safespace.models.wrist_features import ACC_HZ, BVP_HZ, EDA_HZ, window_features
+from aegis.models.wrist_features import ACC_HZ, BVP_HZ, EDA_HZ, window_features
 
 
 def _synthetic(bpm=72, seconds=60, n_scr=3):

@@ -20,10 +20,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.data.wesad import subject_paths, load_subject  # noqa: E402
-from safespace.models.base import artifacts_dir  # noqa: E402
-from safespace.models.wrist_windows import ACC_FEATURE, FEATURES, subject_windows  # noqa: E402
-from safespace.sim.metrics import auc  # noqa: E402
+from aegis.data.wesad import subject_paths, load_subject  # noqa: E402
+from aegis.models.base import artifacts_dir  # noqa: E402
+from aegis.models.wrist_windows import ACC_FEATURE, FEATURES, subject_windows  # noqa: E402
+from aegis.sim.metrics import auc  # noqa: E402
 
 WESAD = ROOT / "data" / "raw" / "wesad" / "WESAD"
 RESULTS = ROOT / "results"

@@ -1,4 +1,4 @@
-# SafeSpace on a Hugging Face Docker Space: the API and the web app on one HTTPS
+# Aegis on a Hugging Face Docker Space: the API and the web app on one HTTPS
 # address. Published by scripts/deploy_space.py; see README "Hosted app".
 
 # 1) Build the web app.
@@ -23,7 +23,7 @@ ENV HOME=/home/user \
     PATH=/home/user/.local/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     TF_CPP_MIN_LOG_LEVEL=3 \
-    SAFESPACE_STORE=supabase
+    AEGIS_STORE=supabase
 WORKDIR /home/user/app
 
 # CPU-only PyTorch (the default wheel bundles GPU libraries the Space cannot use).

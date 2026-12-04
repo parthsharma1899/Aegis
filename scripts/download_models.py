@@ -4,7 +4,7 @@
     python scripts/download_models.py     # all four models (about 1.5 GB)
     python scripts/download_models.py --models text,voice
 
-Files come from the Hugging Face repo in $SAFESPACE_MODELS_REPO (default
+Files come from the Hugging Face repo in $AEGIS_MODELS_REPO (default
 parth18s/safespace-fusion-models) at the revision recorded in
 scripts/model_manifest.json, and each one is checked against the size and
 SHA-256 listed there. The repo is public: no account or login is needed.
@@ -22,8 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.models.base import artifacts_dir  # noqa: E402
-from safespace.models.hub import MODEL_PATTERNS, check, read_manifest, repo_id  # noqa: E402
+from aegis.models.base import artifacts_dir  # noqa: E402
+from aegis.models.hub import MODEL_PATTERNS, check, read_manifest, repo_id  # noqa: E402
 
 
 def main() -> int:

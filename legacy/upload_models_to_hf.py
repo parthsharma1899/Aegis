@@ -9,12 +9,12 @@ from model_artifacts import ARTIFACT_PATTERNS, IGNORED_UPLOAD_PATTERNS, MODELS_D
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Upload local SafeSpace model artifacts to Hugging Face Hub."
+        description="Upload local Aegis model artifacts to Hugging Face Hub."
     )
     parser.add_argument(
         "--repo-id",
         required=True,
-        help="Hugging Face repo id, for example username/safespace-fusion-models.",
+        help="Hugging Face repo id, for example username/aegis-fusion-models.",
     )
     parser.add_argument(
         "--repo-type",
@@ -37,7 +37,7 @@ def main():
     if "YOUR_HF_USERNAME" in args.repo_id:
         raise SystemExit(
             "Replace YOUR_HF_USERNAME with your real Hugging Face username or org, "
-            "for example parthsharma1899/safespace-fusion-models."
+            "for example parthsharma1899/aegis-fusion-models."
         )
 
     print(f"Ensuring Hugging Face repo exists: {args.repo_id}")
@@ -51,7 +51,7 @@ def main():
     except HfHubHTTPError as exc:
         raise SystemExit(
             "Could not create or access the Hugging Face repo. Run `hf auth login`, "
-            "then retry with a real repo id like USERNAME/safespace-fusion-models."
+            "then retry with a real repo id like USERNAME/aegis-fusion-models."
         ) from exc
 
     print(f"Uploading model artifacts from {MODELS_DIR}...")
@@ -61,7 +61,7 @@ def main():
         folder_path=MODELS_DIR,
         allow_patterns=ARTIFACT_PATTERNS,
         ignore_patterns=IGNORED_UPLOAD_PATTERNS,
-        commit_message="Upload SafeSpace model artifacts",
+        commit_message="Upload Aegis model artifacts",
     )
     print("Upload complete.")
 

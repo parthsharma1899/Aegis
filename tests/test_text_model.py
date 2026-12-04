@@ -3,8 +3,8 @@ import pytest
 pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from safespace.models import artifacts_dir
-from safespace.models.text import TextModel
+from aegis.models import artifacts_dir
+from aegis.models.text import TextModel
 
 HAVE_WEIGHTS = (artifacts_dir() / "text" / "stress_classifier_epoch2" / "config.json").exists()
 needs_weights = pytest.mark.skipif(not HAVE_WEIGHTS, reason="text weights not in artifacts/")

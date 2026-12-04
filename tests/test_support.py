@@ -3,7 +3,7 @@ import types
 
 import pytest
 
-from safespace.api import support
+from aegis.api import support
 
 
 def test_low_and_medium_are_fixed(monkeypatch):

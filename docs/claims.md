@@ -21,7 +21,7 @@ Status values: `reproduced`, `to re-measure`, `to replace`, `not reproduced`,
 | Equation 4, Algorithm 1 | Weight formula without a clip at zero | to correct: the code clips at zero; v3 keeps the equation's form but measures residual and persistence from the person's baseline and counts falls (docs/fusion.md) | docs/fusion.md |
 | Section 4.1 | "learning rate of x" | to correct: placeholder left in | (paper edit) |
 | Section 4.4 | Voice 80%, face 74.86% | to correct: contradicts 82.76% and 72.69% elsewhere | (paper edit) |
-| Title, section 3.4, Algorithm 1 | Gemini support messages | to build in Phase 7 | src/safespace/api/support.py |
+| Title, section 3.4, Algorithm 1 | Gemini support messages | to build in Phase 7 | src/aegis/api/support.py |
 | Keywords, Table 2 | Explainable AI, real-world evaluation, imbalance handling | unsupported | (paper edit) |
 | Table 14, section 3.2.5 | Behavioral model | removed | (none) |
 | Contributions | A ViT for stress from faces is new | to check: at least one earlier paper does this | (literature check) |

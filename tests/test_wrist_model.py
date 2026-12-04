@@ -5,11 +5,11 @@ import pytest
 
 pytest.importorskip("scipy")
 
-from safespace.data.wesad import load_subject, subject_paths
-from safespace.models import artifacts_dir
-from safespace.models.wrist import WristModel
-from safespace.models.wrist_windows import CAL_S, subject_windows
-from safespace.data.wesad import BVP_HZ, EDA_HZ, LABEL_HZ
+from aegis.data.wesad import load_subject, subject_paths
+from aegis.models import artifacts_dir
+from aegis.models.wrist import WristModel
+from aegis.models.wrist_windows import CAL_S, subject_windows
+from aegis.data.wesad import BVP_HZ, EDA_HZ, LABEL_HZ
 
 ROOT = Path(__file__).resolve().parents[1]
 WESAD = ROOT / "data" / "raw" / "wesad" / "WESAD"
@@ -32,7 +32,7 @@ def test_stress_scores_higher_than_baseline_for_s2():
     # Calibrate on this subject's calibration period (first 120 s of baseline run).
     import numpy as np
 
-    from safespace.models.wrist_windows import _longest_run
+    from aegis.models.wrist_windows import _longest_run
 
     base = _longest_run(subj.label, 1)
     cal_start = base[0] / LABEL_HZ
@@ -42,7 +42,7 @@ def test_stress_scores_higher_than_baseline_for_s2():
     baseline = model.calibrate(pulse, cond, BVP_HZ, EDA_HZ)
     assert baseline is not None
 
-    from safespace.models.wrist_windows import FEATURES
+    from aegis.models.wrist_windows import FEATURES
 
     stress = [w for w in windows if w.target == 1]
     calm = [w for w in windows if w.target == 0]

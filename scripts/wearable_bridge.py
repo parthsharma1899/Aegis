@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Forward ESP32 wearable samples to the SafeSpace API's wrist WebSocket.
+"""Forward ESP32 wearable samples to the Aegis API's wrist WebSocket.
 
 The device emits one JSON object per line, e.g.
     {"BVP": 512, "GSR": 2100, "Temp": 31.2, "AccelX": 0.1, "AccelY": 0.0, "AccelZ": 9.8}

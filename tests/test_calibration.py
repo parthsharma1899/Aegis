@@ -3,7 +3,7 @@ import pytest
 
 pytest.importorskip("sklearn")
 
-from safespace.models.calibration import apply_platt, brier, fit_platt
+from aegis.models.calibration import apply_platt, brier, fit_platt
 
 
 def test_platt_improves_brier_on_a_miscalibrated_score():

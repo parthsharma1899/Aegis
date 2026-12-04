@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Test script to verify the SafeSpace Fusion web application
+Test script to verify the Aegis Fusion web application
 """
 
 import requests
@@ -62,7 +62,7 @@ def test_analyze_endpoint():
         return False
 
 if __name__ == "__main__":
-    print("Testing SafeSpace Fusion Web Application...")
+    print("Testing Aegis Fusion Web Application...")
     print("=" * 50)
     
     success = test_analyze_endpoint()

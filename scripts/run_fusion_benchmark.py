@@ -23,8 +23,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from safespace.sim import SCENARIOS, generate, methods, run_session, score_method  # noqa: E402
-from safespace.sim.benchmark import DEFAULT_SETTINGS, mean_error  # noqa: E402
+from aegis.sim import SCENARIOS, generate, methods, run_session, score_method  # noqa: E402
+from aegis.sim.benchmark import DEFAULT_SETTINGS, mean_error  # noqa: E402
 
 TUNE_SEEDS = range(0, 100)
 TEST_SEEDS = range(1000, 1200)

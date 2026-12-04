@@ -1,4 +1,4 @@
--- SafeSpace: tables for saved check-in scores. Run once in the Supabase SQL Editor.
+-- Aegis: tables for saved check-in scores. Run once in the Supabase SQL Editor.
 --
 -- Only scores and times are stored, never words, recordings or photos.
 -- Row-level security: a signed-in person can read, add and delete only their own

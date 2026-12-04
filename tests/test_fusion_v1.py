@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from safespace.fusion import MissingModalityError, PaperWMSS, ZeroTotalWeightError
+from aegis.fusion import MissingModalityError, PaperWMSS, ZeroTotalWeightError
 
 FIVE = ["biomedical", "behavioral", "text", "voice", "facial"]
 LEGACY = Path(__file__).resolve().parents[1] / "legacy" / "app" / "fusion_engine.py"

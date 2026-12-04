@@ -9,4 +9,4 @@ else
   echo "Model download failed (is the HF_TOKEN secret set and allowed to read the model repo?). Starting in demo mode."
 fi
 
-exec uvicorn safespace.api.serve:app --host 0.0.0.0 --port 7860 --proxy-headers --forwarded-allow-ips="*"
+exec uvicorn aegis.api.serve:app --host 0.0.0.0 --port 7860 --proxy-headers --forwarded-allow-ips="*"
