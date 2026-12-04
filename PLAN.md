@@ -179,7 +179,7 @@ as saved, and cannot be repaired by changing how images are prepared.
 
 - `main` equals `origin/main` at commit
   `ed3838414fb102587d0ca26d5cd21542ba0088db`.
-- Remote: `https://github.com/parthsharma1899/SafeSpace.git` (public).
+- Remote: `https://github.com/parthsharma1899/Aegis.git` (public).
 - Five personal media files are tracked in the public repository:
   `aegis_fusion/models/parth.wav`, `aegis_fusion/uploads/parth.wav`,
   `aegis_fusion/uploads/stress2.jpg`,
@@ -295,7 +295,7 @@ before any commit is made on `revamp`.
   ```bash
   REPO=$PWD
   $PY -m pip install git-filter-repo
-  WORK=$(mktemp -d) && git clone https://github.com/parthsharma1899/SafeSpace.git "$WORK/rewrite" && cd "$WORK/rewrite"
+  WORK=$(mktemp -d) && git clone https://github.com/parthsharma1899/Aegis.git "$WORK/rewrite" && cd "$WORK/rewrite"
   "$REPO/safespace/bin/git-filter-repo" --invert-paths \
     --path aegis_fusion/models/parth.wav \
     --path aegis_fusion/uploads/parth.wav \
@@ -310,7 +310,7 @@ before any commit is made on `revamp`.
   word: "The rewritten history is ready. May I force-push it to GitHub now?"
   Only after a yes:
   ```bash
-  git remote add origin https://github.com/parthsharma1899/SafeSpace.git
+  git remote add origin https://github.com/parthsharma1899/Aegis.git
   git push --force origin main
   cd "$REPO"
   git fetch origin

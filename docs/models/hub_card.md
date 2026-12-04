@@ -9,7 +9,7 @@ tags:
 
 # Aegis models
 
-Trained weights for [Aegis](https://github.com/parthsharma1899/SafeSpace), a
+Trained weights for [Aegis](https://github.com/parthsharma1899/Aegis), a
 research prototype that estimates stress from wrist signals, text, voice and a
 face photo, and fuses them over time into one score.
 

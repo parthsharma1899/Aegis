@@ -29,4 +29,4 @@ microphone and Google sign-in do not work inside the frame on this page).
   takes a minute or two while the models load.
 
 Code, model cards and results:
-[github.com/parthsharma1899/SafeSpace](https://github.com/parthsharma1899/SafeSpace).
+[github.com/parthsharma1899/Aegis](https://github.com/parthsharma1899/Aegis).
